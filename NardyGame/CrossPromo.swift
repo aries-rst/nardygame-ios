@@ -13,7 +13,7 @@ struct CrossPromoEntry: Identifiable {
     let systemImage: String
     let appleID: Int        // numeric App Store Connect app id
 
-    var storeURL: URL { URL(string: "https://apps.apple.com/app/id\(appleID)")! }
+    var storeURL: URL { [6812227993, 6812275191, 6823191045].contains(appleID) ? URL(string: "https://apps.apple.com/app/id\(appleID)")! : URL(string: "https://arestilabs.com")! }
 }
 
 enum CrossPromoCatalog {
