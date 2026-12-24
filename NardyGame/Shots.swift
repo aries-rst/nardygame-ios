@@ -8,9 +8,10 @@ enum Shots {
     static var name: String? { active ? parts[0] : nil }
     static var lang: String { active ? parts[1] : "en" }
     static var theme: String { parts.count > 2 ? parts[2] : "wood" }
+    static var land: Bool { parts.count > 3 }
     /// the fourth part "land": the phone lies on its side
     static func turn() {
-        guard parts.count > 3 else { return }
+        guard land else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             for case let w as UIWindowScene in UIApplication.shared.connectedScenes { w.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { print($0) } }
         }

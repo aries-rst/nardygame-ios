@@ -243,6 +243,7 @@ struct DailyPuzzleView: View {
             .padding(.bottom, 6)
         } else {
             VStack(spacing: 12) {
+                Spacer(minLength: 0)
                 progress
                 HStack(spacing: 10) {
                     diceFaces
@@ -252,7 +253,8 @@ struct DailyPuzzleView: View {
                 .foregroundStyle(sand)
                 .padding(.horizontal, 16)
                 board.padding(.horizontal, 10)
-                Spacer()
+                Spacer(minLength: 0)
+                Spacer(minLength: 0)
             }
             .padding(.top, 10)
         }

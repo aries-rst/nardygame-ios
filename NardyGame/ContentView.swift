@@ -150,6 +150,11 @@ struct ContentView: View {
         NardyBoardTheme.shared.id = Shots.theme
         Shots.turn()
         if let v = NVariant(rawValue: name) { options.variant = v; showGame = true; return }
+        // a sheet stays upright if it opens while the phone is still turning
+        DispatchQueue.main.asyncAfter(deadline: .now() + (Shots.land ? 4 : 0)) { openSheet(name) }
+    }
+
+    private func openSheet(_ name: String) {
         switch name {
         case "daily": showDailyPuzzle = true
         case "themes": showGame = true

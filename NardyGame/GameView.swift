@@ -487,6 +487,7 @@ struct GameView: View {
                 .padding(.bottom, 6)
             } else {
                 VStack(spacing: 12) {
+                    Spacer(minLength: 0)
                     header
                     cubeRow
                     diceAndBarRow
@@ -494,9 +495,10 @@ struct GameView: View {
                     boardView
                         .padding(.horizontal, 10)
                     footer
-                    Spacer()
+                    Spacer(minLength: 0)
+                    Spacer(minLength: 0)
                 }
-                .padding(.top, 10)
+                .padding(.vertical, 10)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
