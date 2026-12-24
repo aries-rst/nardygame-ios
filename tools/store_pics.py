@@ -1,17 +1,33 @@
-"""Store pictures: a caption over a screenshot. store_pics.py <folder with shots> <Rubik-Bold.ttf>"""
+"""Store pictures: a caption over real screenshots. store_pics.py <folder with shots> <Rubik-Bold.ttf>
+A string in SHOTS is one whole screen; a list is several screens cut to the part with the board."""
 import sys, os
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageChops
 D, F = sys.argv[1], sys.argv[2]
-P = [("long", "wood", "#123A40", "Long Nardy:\nno hitting", "Длинные нарды:\nбез боя"), ("short", "tournament", "#5A2A1E", "Backgammon with\nthe doubling cube", "Короткие нарды\nс кубом удвоения"), ("home", "", "#0E5552", "Five rule sets\nin one game", "Пять видов нард\nв одной игре"),
-     ("plakoto", "iznik", "#1F3F7A", "Plakoto, Fevga\nand Tavla", "Плакото, февга\nи тавла"), ("themes", "samarkand", "#7A4A12", "20 board\ndesigns", "20 досок\nна выбор"), ("daily", "suzani", "#7A1F33", "Puzzle\nof the Day", "Задача\nдня"), ("lobby", "", "#2A4A2C", "Play with\na friend nearby", "Игра с другом\nрядом")]
-for dev, W, H, fs, ty, top, sw, rad in (("phone", 1320, 2868, 128, 300, 580, 1080, 110), ("ipad", 2064, 2752, 128, 270, 520, 1560, 48)):
+P = [("boards", ["long_{}_wood", "short_{}_tournament"], "#1B5E63", "Long Nardy\nand Backgammon", "Длинные\nи короткие нарды"),
+     ("home", "home_{}", "#8A5A14", "Five rule sets\nin one game", "Пять видов нард\nв одной игре"),
+     ("more", ["plakoto_{}_iznik", "tavla_{}_mahogany"], "#1F3F7A", "Plakoto, Tavla\nand Fevga", "Плакото, тавла\nи февга"),
+     ("side", ["short_{}_walnut_land", "long_{}_wood_land", "daily_{}_suzani_land"], "#6A2F1C", "Portrait\nor landscape", "Вертикально\nили горизонтально"),
+     ("themes", ["long_{}_samarkand", "fevga_{}_khokhloma"], "#4B2A6B", "20 board\ndesigns", "20 досок\nна выбор"),
+     ("daily", "daily_{}_suzani", "#7A1F33", "Puzzle\nof the Day", "Задача\nдня")]
+def card(im, s, x, y, w, rad):
+    h = round(w * s.height / s.width); s = s.resize((w, h), Image.LANCZOS); m = Image.new("L", (w * 2, h * 2), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, w * 2, h * 2), rad * 2, fill=255); m = m.resize((w, h), Image.LANCZOS)
+    ImageDraw.Draw(im).rounded_rectangle((x - 12, y - 12, x + w + 12, y + h + 12), rad + 12, fill="#071317"); im.paste(s, (x, y), m)
+def part(s):
+    """the rows with the board and the lines around it, without the status bar and the back button"""
+    top = round(s.height * .125); bg = s.getpixel((s.width // 2, s.height - 200)); b = s.crop((0, top, s.width, s.height - 120))
+    d = ImageChops.difference(b, Image.new("RGB", b.size, bg)).convert("L").point(lambda v: 255 if v > 24 else 0).getbbox(); g = s.width // 28
+    return s.crop((0, top + d[1] - g, s.width, top + d[3] + g))
+for dev, W, H, fs, ty, top in (("phone", 1320, 2868, 124, 270, 500), ("ipad", 2064, 2752, 124, 230, 440)):
     for l, loc, k in (("en", "en-US", 3), ("ru", "ru", 4)):
-        os.makedirs(f"store/{loc}/{dev}", exist_ok=True)
-        for n, p in enumerate(P):
-            s = Image.open(f"{D}/{dev}_" + "_".join(x for x in (p[0], l, p[1]) if x) + ".png").convert("RGB")
+        os.makedirs(f"store/{loc}/{dev}", exist_ok=True); n = 0
+        for p in P:
+            if p[0] == "side" and dev == "ipad": continue
+            n += 1; q = [p[1]] if isinstance(p[1], str) else p[1]; ss = [Image.open(f"{D}/{dev}_{x.format(l)}.png").convert("RGB") for x in q]
+            if p[0] == "side": ss = [s.rotate(90, expand=True) if s.height > s.width else s for s in ss]
+            elif len(q) > 1: ss = [part(s) for s in ss]
             im = Image.new("RGB", (W, H), p[2]); d = ImageDraw.Draw(im); f = ImageFont.truetype(F, fs)
-            d.multiline_text((W / 2, ty), p[k], font=f, fill="white", anchor="mm", align="center", spacing=22)
-            h = round(sw * s.height / s.width); s = s.resize((sw, h), Image.LANCZOS)
-            m = Image.new("L", (sw * 2, h * 2), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sw * 2, h * 2), rad * 2, fill=255); m = m.resize((sw, h), Image.LANCZOS)
-            x, y = (W - sw) // 2, top; d.rounded_rectangle((x - 16, y - 16, x + sw + 16, y + h + 16), rad + 16, fill="#071317"); im.paste(s, (x, y), m)
-            im.save(f"store/{loc}/{dev}/{n + 1:02d}_{p[0]}.jpg", quality=90)
+            d.multiline_text((W / 2, ty), p[k], font=f, fill="white", anchor="mm", align="center", spacing=20)
+            gap, room = 56, H - top - 90; r = sum(s.height / s.width for s in ss); w = min(W - 110, int((room - gap * (len(ss) - 1)) / r)); y = top + max(0, (room - round(w * r) - gap * (len(ss) - 1)) // 2)
+            for s in ss: card(im, s, (W - w) // 2, y, w, 100 if len(ss) == 1 and dev == "phone" else 48); y += round(w * s.height / s.width) + gap
+            im.save(f"store/{loc}/{dev}/{n:02d}_{p[0]}.jpg", quality=90)
