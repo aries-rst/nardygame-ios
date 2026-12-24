@@ -82,7 +82,9 @@ def fill():
     bs = call("GET", f"/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={VER}&sort=-uploadedDate&limit=3").get("data", [])
     ok = next((b for b in bs if b["attributes"]["processingState"] == "VALID"), None)
     if ok: call("PATCH", f"/v1/appStoreVersions/{v}/relationships/build", {"data": ref("builds", ok["id"])}); print("build", ok["attributes"]["version"], "is put into the version")
-    else: bad.append("no ready build")
+    if ok and ok["attributes"].get("usesNonExemptEncryption") is None:  # only hashing and Apple's own system encryption, as declared for the earlier builds
+        call("PATCH", f"/v1/builds/{ok['id']}", res("builds", ok["id"], {"usesNonExemptEncryption": False})); print("encryption question answered: exempt"); time.sleep(20)
+    if not ok: bad.append("no ready build")
     for g in call("GET", f"/v1/apps/{APP}/betaGroups").get("data", []) if ok else []:
         x = g["attributes"]
         if x.get("isInternalGroup") and not x.get("hasAccessToAllBuilds"): call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds", {"data": [ref("builds", ok["id"])]})

@@ -26,8 +26,10 @@ for dev, W, H, fs, ty, top in (("phone", 1320, 2868, 124, 270, 500), ("ipad", 20
             n += 1; q = [p[1]] if isinstance(p[1], str) else p[1]; ss = [Image.open(f"{D}/{dev}_{x.format(l)}.png").convert("RGB") for x in q]
             if p[0] == "side": ss = [s.rotate(90, expand=True) if s.height > s.width else s for s in ss]
             elif len(q) > 1: ss = [part(s) for s in ss]
+            if p[0] == "home":  # up to the Premium button: Apple does not want prices in store pictures
+                h0 = ss[0]; b = (0, .10, 1, .765) if dev == "phone" else (.16, .03, .84, .499); ss = [h0.crop((round(b[0] * h0.width), round(b[1] * h0.height), round(b[2] * h0.width), round(b[3] * h0.height)))]
             im = Image.new("RGB", (W, H), p[2]); d = ImageDraw.Draw(im); f = ImageFont.truetype(F, fs)
             d.multiline_text((W / 2, ty), p[k], font=f, fill="white", anchor="mm", align="center", spacing=20)
             gap, room = 56, H - top - 90; r = sum(s.height / s.width for s in ss); w = min(W - 110, int((room - gap * (len(ss) - 1)) / r)); y = top + max(0, (room - round(w * r) - gap * (len(ss) - 1)) // 2)
-            for s in ss: card(im, s, (W - w) // 2, y, w, 100 if len(ss) == 1 and dev == "phone" else 48); y += round(w * s.height / s.width) + gap
+            for s in ss: card(im, s, (W - w) // 2, y, w, 100 if p[0] == "daily" and dev == "phone" else 48); y += round(w * s.height / s.width) + gap
             im.save(f"store/{loc}/{dev}/{n:02d}_{p[0]}.jpg", quality=90)
