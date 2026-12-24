@@ -127,7 +127,8 @@ final class NardyGameController: ObservableObject {
     @Published var winnerPoints: Int = 0
     @Published var isRollPending = false // network only: fair-dice commit/reveal exchange in flight
 
-    let variant: NVariant
+    /// The rules of the shared state: a guest always plays by the rules the host has chosen.
+    var variant: NVariant { state.v }
     let botLevel: Int
     let multiplayer: MultiplayerManager?
     let localSeat: Int // 0 if single-player or host; 0 or 1 if multiplayer guest resolved to 1
@@ -139,7 +140,6 @@ final class NardyGameController: ObservableObject {
     private var pendingAnswer: (n: String, hash: String, seed: String)? = nil
 
     init(variant: NVariant, botLevel: Int, multiplayer: MultiplayerManager? = nil, localSeat: Int = 0) {
-        self.variant = variant
         self.botLevel = botLevel
         self.multiplayer = multiplayer
         self.localSeat = localSeat
@@ -450,6 +450,7 @@ struct GameView: View {
     @ObservedObject private var boardTheme = NardyBoardTheme.shared
     @StateObject private var controller: NardyGameController
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.verticalSizeClass) private var vSize
     @State private var showThemePicker = false
     @State private var leavingGame = false
 
@@ -471,20 +472,41 @@ struct GameView: View {
 
     private var mySeat: Int { localSeat }
 
+    /// iPhone on its side: the board on the left, everything else in a column on the right.
+    private var isWide: Bool { vSize == .compact }
+
     var body: some View {
         ZStack {
             night.ignoresSafeArea()
-            VStack(spacing: 12) {
-                header
-                cubeRow
-                diceAndBarRow
-                boardView
-                    .padding(.horizontal, 10)
-                footer
-                Spacer()
+            if isWide {
+                HStack(spacing: 12) {
+                    boardView
+                    sidePanel.frame(width: 148)
+                }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 6)
+            } else {
+                VStack(spacing: 12) {
+                    header
+                    cubeRow
+                    diceAndBarRow
+                        .padding(.horizontal, 16)
+                    boardView
+                        .padding(.horizontal, 10)
+                    footer
+                    Spacer()
+                }
+                .padding(.top, 10)
             }
-            .padding(.top, 10)
         }
+        .navigationBarTitleDisplayMode(.inline)
+        #if DEBUG
+        .onAppear {
+            guard Shots.active else { return }
+            controller.state = Shots.midGame(controller.variant)
+            if Shots.name == "themes" { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { showThemePicker = true } }
+        }
+        #endif
         .alert(t("Double offered", "Предложено удвоение"), isPresented: $controller.cubeOfferPending) {
             Button(t("Take", "Принять")) { controller.respondToBotCubeOffer(accept: true) }
             Button(t("Drop", "Отказаться"), role: .destructive) { controller.respondToBotCubeOffer(accept: false) }
@@ -522,6 +544,40 @@ struct GameView: View {
         }
         .sheet(isPresented: $showThemePicker) {
             NardyThemePickerView()
+        }
+    }
+
+    private var sidePanel: some View {
+        VStack(spacing: 8) {
+            Text(variantTitle).font(.caption.bold()).foregroundStyle(turquoise)
+            Text(headerTurnText).font(.headline).foregroundStyle(gold)
+            Spacer(minLength: 0)
+            HStack(spacing: 8) { diceFaces }
+            rollControl
+            if controller.state.bar[0] > 0 || controller.state.bar[1] > 0 { barButton }
+            cubeRow
+            Spacer(minLength: 0)
+            Group {
+                Text(t("White off: \(controller.state.off[0])/15", "Белые вне: \(controller.state.off[0])/15"))
+                Text(t("Black off: \(controller.state.off[1])/15", "Чёрные вне: \(controller.state.off[1])/15"))
+            }
+            .font(.caption)
+            .foregroundStyle(sand)
+            if let mp = controller.multiplayer {
+                Text(multiplayerStatusText(mp)).font(.caption2).foregroundStyle(sand.opacity(0.6)).lineLimit(2)
+            } else {
+                newGameButton.font(.subheadline).foregroundStyle(sand).frame(minHeight: 36)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    private var newGameButton: some View {
+        Button {
+            controller.newMatch()
+        } label: {
+            Label(t("New Game", "Новая игра"), systemImage: "arrow.counterclockwise")
         }
     }
 
@@ -607,38 +663,45 @@ struct GameView: View {
 
     private var diceAndBarRow: some View {
         HStack(spacing: 14) {
-            HStack(spacing: 10) {
-                ForEach(Array(controller.state.dice.enumerated()), id: \.offset) { _, value in
-                    Text("\(value)")
-                        .font(.title3.bold())
-                        .frame(width: 34, height: 34)
-                        .background(gold)
-                        .foregroundStyle(night)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
-            }
-            if controller.canRoll(seat: mySeat) {
-                Button {
-                    controller.requestRoll(seat: mySeat)
-                } label: {
-                    Label(t("Roll", "Бросить"), systemImage: "dice.fill")
-                        .font(.subheadline.bold())
-                        .foregroundStyle(night)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Capsule().fill(turquoise))
-                }
-            } else if controller.isRollPending {
-                Label(t("Fair roll…", "Честный бросок…"), systemImage: "checkmark.shield")
-                    .font(.caption.bold())
-                    .foregroundStyle(turquoise)
-            }
+            HStack(spacing: 10) { diceFaces }
+            rollControl
             Spacer()
             if controller.state.bar[0] > 0 || controller.state.bar[1] > 0 {
                 barButton
             }
         }
         .frame(minHeight: 34)
+    }
+
+    private var diceFaces: some View {
+        ForEach(Array(controller.state.dice.enumerated()), id: \.offset) { _, value in
+            Text("\(value)")
+                .font(.title3.bold())
+                .frame(width: 34, height: 34)
+                .background(gold)
+                .foregroundStyle(night)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+    }
+
+    @ViewBuilder
+    private var rollControl: some View {
+        if controller.canRoll(seat: mySeat) {
+            Button {
+                controller.requestRoll(seat: mySeat)
+            } label: {
+                Label(t("Roll", "Бросить"), systemImage: "dice.fill")
+                    .font(.subheadline.bold())
+                    .foregroundStyle(night)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(turquoise))
+            }
+        } else if controller.isRollPending {
+            Label(t("Fair roll…", "Честный бросок…"), systemImage: "checkmark.shield")
+                .font(.caption.bold())
+                .foregroundStyle(turquoise)
+        }
     }
 
     private var barButton: some View {
@@ -703,11 +766,7 @@ struct GameView: View {
     private var footer: some View {
         HStack(spacing: 16) {
             if controller.multiplayer == nil {
-                Button {
-                    controller.newMatch()
-                } label: {
-                    Label(t("New Game", "Новая игра"), systemImage: "arrow.counterclockwise")
-                }
+                newGameButton
             }
             Spacer()
             if let mp = controller.multiplayer {
@@ -741,7 +800,7 @@ struct PremiumView: View {
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
+            ScrollView { VStack(spacing: 24) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: 48))
                     .foregroundStyle(gold)
@@ -785,8 +844,11 @@ struct PremiumView: View {
                     Text(err).font(.caption).foregroundStyle(.red)
                 }
 
-                Spacer()
+                LegalLinks(color: .secondary)
             }
+            .padding(.bottom, 24)
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity) }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(t("Close", "Закрыть")) { dismiss() }

@@ -19,7 +19,14 @@ final class MultiplayerManager: NSObject, ObservableObject {
     /// removed on lostPeer).
     @Published var discoveredGames: [MCPeerID: [String: String]] = [:]
     @Published var errorMessage: String? = nil
-    var onReceive: ((Data) -> Void)?
+    /// Messages that came before the game screen was ready are kept and handed over at once.
+    var onReceive: ((Data) -> Void)? {
+        didSet {
+            guard let f = onReceive, !early.isEmpty else { return }
+            let old = early; early = []; old.forEach(f)
+        }
+    }
+    private var early: [Data] = []
     var onStateChange: ((Bool) -> Void)?
     private let serviceType: String
     private let myPeerId: MCPeerID
@@ -37,7 +44,7 @@ final class MultiplayerManager: NSObject, ObservableObject {
     func startHosting(info: [String: String] = [:]) { role = .host; state = .hosting; let a = MCNearbyServiceAdvertiser(peer: myPeerId, discoveryInfo: info, serviceType: serviceType); a.delegate = self; a.startAdvertisingPeer(); advertiser = a }
     func startBrowsing() { role = .guest; state = .browsing; availablePeers = []; discoveredGames = [:]; let b = MCNearbyServiceBrowser(peer: myPeerId, serviceType: serviceType); b.delegate = self; b.startBrowsingForPeers(); browser = b }
     func invite(_ peer: MCPeerID) { state = .connecting; browser?.invitePeer(peer, to: session, withContext: nil, timeout: 20) }
-    func stop() { advertiser?.stopAdvertisingPeer(); advertiser = nil; browser?.stopBrowsingForPeers(); browser = nil; session.disconnect(); state = .idle; role = .none; availablePeers = []; discoveredGames = [:] }
+    func stop() { onReceive = nil; early = []; advertiser?.stopAdvertisingPeer(); advertiser = nil; browser?.stopBrowsingForPeers(); browser = nil; session.disconnect(); state = .idle; role = .none; availablePeers = []; discoveredGames = [:] }
     func send<T: Encodable>(_ payload: T) {
         guard !session.connectedPeers.isEmpty else { return }
         do { let data = try JSONEncoder().encode(payload); try session.send(data, toPeers: session.connectedPeers, with: .reliable) }
@@ -61,7 +68,7 @@ extension MultiplayerManager: MCSessionDelegate {
             }
         }
     }
-    func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) { DispatchQueue.main.async { self.onReceive?(data) } }
+    func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) { DispatchQueue.main.async { if let f = self.onReceive { f(data) } else { self.early.append(data) } } }
     func session(_ session: MCSession, didReceive stream: InputStream, withName streamName: String, fromPeer peerID: MCPeerID) {}
     func session(_ session: MCSession, didStartReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, with progress: Progress) {}
     func session(_ session: MCSession, didFinishReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, at localURL: URL?, withError error: Error?) {}

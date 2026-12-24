@@ -118,6 +118,7 @@ struct DailyPuzzleView: View {
     @ObservedObject private var lang = AppLang.shared
     @ObservedObject private var boardTheme = NardyBoardTheme.shared
     @StateObject private var c = DailyPuzzleController()
+    @Environment(\.verticalSizeClass) private var vSize
     @Environment(\.dismiss) private var dismiss
 
     private let night = Color(red: 0.05, green: 0.16, blue: 0.20)
@@ -139,7 +140,12 @@ struct DailyPuzzleView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .onAppear { c.checkToday() }
+        .onAppear {
+            c.checkToday()
+            #if DEBUG
+            if Shots.active { DispatchQueue.main.asyncAfter(deadline: .now() + 6) { c.beginPlaying() } }
+            #endif
+        }
     }
 
     @ViewBuilder
@@ -220,51 +226,82 @@ struct DailyPuzzleView: View {
 
     // MARK: - Board
 
+    @ViewBuilder
     private var playingView: some View {
-        VStack(spacing: 12) {
-            if let pz = c.puzzle {
-                Text(t("Turn \(c.turnIndex + 1) / \(pz.turns)", "Ход \(c.turnIndex + 1) / \(pz.turns)"))
-                    .font(.caption.bold())
-                    .foregroundStyle(turquoise)
-            }
-            Text(t("Off: \(c.state.off[0])/15", "Выведено: \(c.state.off[0])/15"))
-                .font(.headline)
-                .foregroundStyle(gold)
-            HStack(spacing: 10) {
-                ForEach(Array(c.state.dice.enumerated()), id: \.offset) { _, value in
-                    Text("\(value)")
-                        .font(.title3.bold())
-                        .frame(width: 34, height: 34)
-                        .background(gold)
-                        .foregroundStyle(night)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+        if vSize == .compact {
+            HStack(spacing: 12) {
+                board
+                VStack(spacing: 10) {
+                    progress
+                    HStack(spacing: 8) { diceFaces }
+                    HStack(spacing: 18) { tools }
                 }
+                .foregroundStyle(sand)
+                .frame(width: 148)
+            }
+            .padding(.horizontal, 8)
+            .padding(.bottom, 6)
+        } else {
+            VStack(spacing: 12) {
+                progress
+                HStack(spacing: 10) {
+                    diceFaces
+                    Spacer()
+                    tools
+                }
+                .foregroundStyle(sand)
+                .padding(.horizontal, 16)
+                board.padding(.horizontal, 10)
                 Spacer()
-                Button { c.undo() } label: {
-                    Image(systemName: "arrow.uturn.backward.circle.fill").font(.title2)
-                }
-                .disabled(!c.canUndo)
-                Button { Ads.rewardedHint { c.hint() } } label: {
-                    Image(systemName: Ads.isPremium ? "lightbulb.circle.fill" : "play.circle.fill").font(.title2)
-                }
             }
-            .foregroundStyle(sand)
-            .padding(.horizontal, 16)
-
-            NardyBoardCanvas(
-                snapshot: c.boardSnapshot,
-                theme: boardTheme.id,
-                onTapPoint: { physical in c.tapPoint(physical) }
-            )
-            .aspectRatio(NardyBoardGeo.W / NardyBoardGeo.H, contentMode: .fit)
-            .background(boardDark.opacity(0.6))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(gold.opacity(0.4), lineWidth: 1))
-            .padding(.horizontal, 10)
-
-            Spacer()
+            .padding(.top, 10)
         }
-        .padding(.top, 10)
+    }
+
+    @ViewBuilder
+    private var progress: some View {
+        if let pz = c.puzzle {
+            Text(t("Turn \(c.turnIndex + 1) / \(pz.turns)", "Ход \(c.turnIndex + 1) / \(pz.turns)"))
+                .font(.caption.bold())
+                .foregroundStyle(turquoise)
+        }
+        Text(t("Off: \(c.state.off[0])/15", "Выведено: \(c.state.off[0])/15"))
+            .font(.headline)
+            .foregroundStyle(gold)
+    }
+
+    private var diceFaces: some View {
+        ForEach(Array(c.state.dice.enumerated()), id: \.offset) { _, value in
+            Text("\(value)")
+                .font(.title3.bold())
+                .frame(width: 34, height: 34)
+                .background(gold)
+                .foregroundStyle(night)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+        }
+    }
+
+    @ViewBuilder
+    private var tools: some View {
+        Button { c.undo() } label: {
+            Image(systemName: "arrow.uturn.backward.circle.fill").font(.title2)
+        }
+        .disabled(!c.canUndo)
+        Button { Ads.rewardedHint { c.hint() } } label: {
+            Image(systemName: Ads.isPremium ? "lightbulb.circle.fill" : "play.circle.fill").font(.title2)
+        }
+    }
+
+    private var board: some View {
+        NardyBoardCanvas(
+            snapshot: c.boardSnapshot,
+            theme: boardTheme.id,
+            onTapPoint: { physical in c.tapPoint(physical) }
+        )
+        .aspectRatio(NardyBoardGeo.W / NardyBoardGeo.H, contentMode: .fit)
+        .background(boardDark.opacity(0.6))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(gold.opacity(0.4), lineWidth: 1))
     }
 }
 

@@ -103,13 +103,15 @@ struct ContentView: View {
                             }
                         }
 
-                        CrossPromoSection(accent: gold, textColor: sand, cardFill: turquoise.opacity(0.18))
+                        SiteLinksSection(accent: gold, textColor: sand, cardFill: turquoise.opacity(0.18))
 
                         Text(store.isPremium ? t("Ads disabled · Local multiplayer unlocked", "Реклама отключена · Локальный мультиплеер открыт") : t("Free version · with ads", "Бесплатная версия · с рекламой"))
                             .font(.footnote)
                             .foregroundStyle(sand.opacity(0.6))
                     }
                     .padding(20)
+                    .frame(maxWidth: 640)
+                    .frame(maxWidth: .infinity)
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -132,8 +134,32 @@ struct ContentView: View {
             }
         }
         .preferredColorScheme(.dark)
-        .onAppear { Ads.start() }
+        .onAppear {
+            Ads.start()
+            #if DEBUG
+            openShot()
+            #endif
+        }
     }
+
+    #if DEBUG
+    /// Opens a screen for the pictures made by the GitHub build ("-shot short_en"); not in the App Store build.
+    private func openShot() {
+        guard let name = Shots.name else { return }
+        AppLang.shared.isRussian = Shots.lang == "ru"
+        NardyBoardTheme.shared.id = Shots.theme
+        Shots.turn()
+        if let v = NVariant(rawValue: name) { options.variant = v; showGame = true; return }
+        switch name {
+        case "daily": showDailyPuzzle = true
+        case "themes": showGame = true
+        case "stats": showStats = true
+        case "premium": showPremium = true
+        case "lobby": showLobby = true
+        default: break
+        }
+    }
+    #endif
 
     private var languageToggle: some View {
         HStack {

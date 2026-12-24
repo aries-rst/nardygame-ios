@@ -22,7 +22,7 @@ struct MultiplayerLobbyView: View {
         NavigationStack {
             ZStack {
                 night.ignoresSafeArea()
-                VStack(spacing: 20) {
+                ScrollView { VStack(spacing: 20) {
                     Image(systemName: "wifi")
                         .font(.system(size: 40))
                         .foregroundStyle(gold)
@@ -76,9 +76,10 @@ struct MultiplayerLobbyView: View {
                         Text(err).font(.caption).foregroundStyle(.red)
                     }
 
-                    Spacer()
                 }
                 .padding(.bottom, 24)
+                .frame(maxWidth: 560)
+                .frame(maxWidth: .infinity) }
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
