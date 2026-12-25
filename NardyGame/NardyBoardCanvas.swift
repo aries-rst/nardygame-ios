@@ -136,6 +136,13 @@ struct NardyBoardCanvas: View {
 
     private static func drawDynamic(_ ctx: inout GraphicsContext, snap: NardyBoardSnapshot, pal: NBoardPal, turn: Turn) {
         typealias B = NardyBoardGeo
+        for b in snap.targets {  // under the checkers
+            let top = B.isTop(b), x = B.x(b), col = snap.hintTarget == b ? pal.sel : pal.hl
+            let yb: CGFloat = top ? 12 : B.H - 12, yt: CGFloat = top ? 12 + B.PL : B.H - 12 - B.PL
+            var tri = Path()
+            tri.move(to: CGPoint(x: x - B.CW / 2 + 3, y: yb)); tri.addLine(to: CGPoint(x: x + B.CW / 2 - 3, y: yb)); tri.addLine(to: CGPoint(x: x, y: yt)); tri.closeSubpath()
+            ctx.fill(tri, with: .color(col.opacity(0.38)))
+        }
         for (b, a) in [(snap.lastFrom, 0.5), (snap.lastTo, 1.0)] {
             guard let b = b else { continue }
             ctx.fill(Path(ellipseIn: CGRect(x: B.x(b) - 7, y: (B.isTop(b) ? 20 : B.H - 20) - 7, width: 14, height: 14)), with: .color(pal.sel.opacity(a)))
@@ -199,10 +206,6 @@ struct NardyBoardCanvas: View {
         for b in snap.targets {
             let top = B.isTop(b), x = B.x(b), total = snap.points[b].n0 + snap.points[b].n1
             let col = snap.hintTarget == b ? pal.sel : pal.hl
-            let yb: CGFloat = top ? 12 : B.H - 12, yt: CGFloat = top ? 12 + B.PL : B.H - 12 - B.PL
-            var tri = Path()
-            tri.move(to: CGPoint(x: x - B.CW / 2 + 3, y: yb)); tri.addLine(to: CGPoint(x: x + B.CW / 2 - 3, y: yb)); tri.addLine(to: CGPoint(x: x, y: yt)); tri.closeSubpath()
-            ctx.fill(tri, with: .color(col.opacity(0.38)))
             let cy = B.stackY(top: top, k: total, step: B.stepFor(total + 1)), r = B.R - 4
             let dot = Path(ellipseIn: CGRect(x: x - r, y: cy - r, width: r * 2, height: r * 2))
             ctx.fill(dot, with: .color(col.opacity(0.75)))
