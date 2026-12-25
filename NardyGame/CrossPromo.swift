@@ -3,8 +3,16 @@ import SwiftUI
 /// Links of the studio: the site with the other games, the privacy policy and the terms.
 enum SiteLinks {
     static let site = URL(string: "https://arestilabs.com")!
-    static let privacy = URL(string: "https://arestilabs.com/privacy")!
-    static let terms = URL(string: "https://arestilabs.com/terms")!
+    static var privacy: URL { URL(string: "https://arestilabs.com/privacy#" + part)! }
+    static var terms: URL { URL(string: "https://arestilabs.com/terms#" + part)! }
+    /// The policy and the terms are written in Russian, English and Uzbek; the other languages get the English part.
+    private static var part: String {
+        switch AppLang.shared.code {
+        case "ru", "kk": return "ru"
+        case "uz": return "uz"
+        default: return "en"
+        }
+    }
 }
 
 /// "More games" (opens the site) and the legal links, at the bottom of the main screen.
