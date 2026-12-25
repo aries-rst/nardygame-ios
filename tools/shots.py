@@ -22,4 +22,4 @@ def run(tag, t, names):
         time.sleep(16 if "daily" in n else 12 if "premium" in n else 5); sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p); log.append(f"{n} {time.time() - t0:.0f}s {os.path.getsize(p)}")
         open(f"{out}/log.txt", "w").write("\n".join(log))
     sh("xcrun", "simctl", "shutdown", u)
-run("small", pick("iPhone SE", "iPhone 17e", "iPhone 16e"), ["home_ar", "stats_fa", "premium_ar", "themes_ar_wood", "daily_ar_wood", "home_uk"])
+run("phone", pick("Pro Max"), ["switch_id", "switch_uz", "switch_ar"])

@@ -146,6 +146,11 @@ struct ContentView: View {
     /// Opens a screen for the pictures made by the GitHub build ("-shot short_en"); not in the App Store build.
     private func openShot() {
         guard let name = Shots.name else { return }
+        if name == "switch" {  // the language changes while the screen is open
+            AppLang.shared.code = "ru"
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { AppLang.shared.code = Shots.lang }
+            return
+        }
         AppLang.shared.code = Shots.lang
         NardyBoardTheme.shared.id = Shots.theme
         Shots.turn()

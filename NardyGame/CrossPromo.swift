@@ -13,6 +13,7 @@ struct SiteLinksSection: View {
     let textColor: Color
     let cardFill: Color
     @ObservedObject private var ads = AdsState.shared
+    @ObservedObject private var lang = AppLang.shared  // redraw when the language changes
 
     var body: some View {
         VStack(spacing: 14) {
@@ -45,6 +46,7 @@ struct SiteLinksSection: View {
 
 struct LegalLinks: View {
     let color: Color
+    @ObservedObject private var lang = AppLang.shared
     var body: some View {
         HStack(spacing: 18) {
             Link(t("Privacy Policy", "Конфиденциальность"), destination: SiteLinks.privacy)
