@@ -116,7 +116,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Raqibning yolg‘iz toshini urish mumkin — u barga chiqadi va qaytadan kirishi kerak. Ikkilash kubigi: tashlashdan oldin stavkani ikkilashni taklif qilish mumkin, raqib qabul qiladi yoki taslim bo‘ladi.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "Urish mumkin, lekin o‘z uyida urgan tosh shu yurishda boshqa yurmaydi. Chiqarishda zar bilan tosh chiqarish mumkin bo‘lsa, uni uy ichida sarflab bo‘lmaydi.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "Toshlar qarama-qarshi burchaklardan bir-biriga qarab yuradi. Urish mumkin emas: raqibning yolg‘iz toshini ustiga chiqib qamash mumkin — siz ketmaguningizcha u yurmaydi. Raqibning startdagi oxirgi toshini («ona») qamash darhol 2 ochkolik g‘alaba (agar o‘z startingizda tosh qolmagan bo‘lsa).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Barcha 15 tosh bitta punktdan boshlaydi, ikkala tomon soat millariga qarshi yuradi, urish mumkin emas. Birinchi tosh raqib startidan o‘tmaguncha boshqa toshlar yurmaydi. Oldida raqib toshi bo‘lmasa, 6 punktli blok qurish mumkin emas."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Barcha 15 tosh bitta punktdan boshlaydi, ikkala tomon soat millariga qarshi yuradi, urish mumkin emas. Birinchi tosh raqib startidan o‘tmaguncha boshqa toshlar yurmaydi. Oldida raqib toshi bo‘lmasa, 6 punktli blok qurish mumkin emas.",
+"Settings": "Sozlamalar",
+"Sound": "Ovoz",
+"Language": "Til",
+"No moves — the turn passes": "Yurish yo‘q — navbat raqibga o‘tadi"
 },
 "uk": {
 "Board Theme": "Оформлення",
@@ -235,7 +239,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Поодиноку шашку суперника можна бити — вона йде на бар і має знову увійти в гру; поки вона на барі, іншими ходити не можна. Куб подвоєння: перед кидком можна запропонувати подвоїти ставку, суперник приймає або здається.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "Бити можна, але шашка, що побила у своєму домі, цього ходу далі не йде. Під час викидання не можна витрачати кубик усередині дому, якщо ним можна викинути шашку.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "Шашки стартують у протилежних кутах і йдуть назустріч. Бити не можна: поодиноку шашку суперника можна замкнути, ставши на неї, — вона не ходить, поки ви не підете. Якщо замкнути останню шашку суперника на його старті («мати»), це одразу перемога на 2 очки (якщо у вас самих на старті шашок уже немає).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Усі 15 шашок стартують з одного пункту, обидві сторони йдуть проти годинникової стрілки, бити не можна. Поки перша шашка не пройшла старт суперника, іншими ходити не можна. Не можна будувати блок із 6 пунктів, якщо попереду немає шашки суперника."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Усі 15 шашок стартують з одного пункту, обидві сторони йдуть проти годинникової стрілки, бити не можна. Поки перша шашка не пройшла старт суперника, іншими ходити не можна. Не можна будувати блок із 6 пунктів, якщо попереду немає шашки суперника.",
+"Settings": "Налаштування",
+"Sound": "Звук",
+"Language": "Мова",
+"No moves — the turn passes": "Ходів немає — хід переходить суперникові"
 },
 "kk": {
 "Board Theme": "Безендіру",
@@ -354,7 +362,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Қарсыластың жалғыз тасын ұруға болады — ол барға кетеді және басқа жүрістен бұрын қайта кіруі керек. Екі еселеу текшесі: лақтырудан бұрын бәсті еселеуді ұсынуға болады; қарсылас қабылдайды не беріледі.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "Ұруға болады, бірақ өз үйінде ұрған тас осы жүрістің соңына дейін тоқтайды. Шығару кезінде тасты шығара алатын сүйекті үй ішінде жұмсауға болмайды.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "Тастар қарама-қарсы бұрыштардан бір-біріне қарай жүреді. Ұруға болмайды: қарсыластың жалғыз тасының үстіне тұрсаңыз, оны бекітесіз — сіз кеткенше ол жүрмейді. Қарсыластың стартындағы соңғы тасын («ана») бекіту бірден 2 ұпай береді (өз стартыңызда тас қалмаса).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Барлық 15 тас бір пункттен басталады, екі жақ та сағат тіліне қарсы жүреді, ұруға болмайды. Бірінші тасыңыз қарсылас стартынан өтпейінше, басқа тас жүрмейді. Алдында қарсылас тасы болмаса, 6 пункттік блок құруға болмайды."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Барлық 15 тас бір пункттен басталады, екі жақ та сағат тіліне қарсы жүреді, ұруға болмайды. Бірінші тасыңыз қарсылас стартынан өтпейінше, басқа тас жүрмейді. Алдында қарсылас тасы болмаса, 6 пункттік блок құруға болмайды.",
+"Settings": "Баптаулар",
+"Sound": "Дыбыс",
+"Language": "Тіл",
+"No moves — the turn passes": "Жүріс жоқ — кезек қарсыласқа өтеді"
 },
 "tr": {
 "Board Theme": "Tema",
@@ -473,7 +485,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Rakibin tek taşı kırılabilir — bara gider ve başka hamleden önce yeniden girmelidir. Katlama zarı: atmadan önce bahsi ikiye katlamayı teklif edebilirsin; rakip kabul eder ya da pes eder.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "Kırma serbesttir, ancak kendi iç alanında kıran taş o elin geri kalanında durur. Taş toplarken, bir taşı toplayabilecek zar iç alanda harcanamaz.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "Taşlar karşı köşelerden başlayıp birbirine doğru ilerler. Kırma yoktur: rakibin tek taşının üstüne gelirsen onu kilitlersin — sen ayrılana kadar oynayamaz. Rakibin başlangıç hanesindeki son taşını («ana») kilitlemek anında 2 puan kazandırır (kendi başlangıcında taşın kalmadıysa).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15 taşın hepsi bir haneden başlar, iki taraf da saat yönünün tersine gider, kırma yok. İlk taşın rakibin başlangıcını geçene kadar başka taş oynayamaz. Önünde rakip taş yoksa 6 hanelik blok kurulamaz."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15 taşın hepsi bir haneden başlar, iki taraf da saat yönünün tersine gider, kırma yok. İlk taşın rakibin başlangıcını geçene kadar başka taş oynayamaz. Önünde rakip taş yoksa 6 hanelik blok kurulamaz.",
+"Settings": "Ayarlar",
+"Sound": "Ses",
+"Language": "Dil",
+"No moves — the turn passes": "Hamle yok — sıra rakibe geçiyor"
 },
 "de": {
 "Board Theme": "Design",
@@ -592,7 +608,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Ein einzelner gegnerischer Stein kann geschlagen werden — er kommt auf die Bar und muss erst wieder einsteigen. Verdopplungswürfel: Vor dem Wurf kannst du anbieten, den Einsatz zu verdoppeln; der Gegner nimmt an oder gibt auf.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "Schlagen ist erlaubt, aber ein Stein, der im eigenen Heimfeld schlägt, bleibt für den Rest des Zuges stehen. Beim Abtragen darf ein Würfel, mit dem ein Stein abgetragen werden kann, nicht im Heimfeld verbraucht werden.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "Die Steine starten in gegenüberliegenden Ecken und ziehen aufeinander zu. Kein Schlagen: Wer auf einen einzelnen gegnerischen Stein zieht, setzt ihn fest — er kann nicht ziehen, bis du weiterziehst. Wird der letzte gegnerische Stein auf seinem Startfeld (die „Mutter“) festgesetzt, gewinnst du sofort 2 Punkte (wenn auf deinem Startfeld keine Steine mehr stehen).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Alle 15 Steine starten auf einem Feld, beide Seiten ziehen gegen den Uhrzeigersinn, kein Schlagen. Bis dein erster Stein am Start des Gegners vorbei ist, darf kein anderer Stein ziehen. Eine Blockade aus 6 Feldern ist nur erlaubt, wenn ein gegnerischer Stein davor steht."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Alle 15 Steine starten auf einem Feld, beide Seiten ziehen gegen den Uhrzeigersinn, kein Schlagen. Bis dein erster Stein am Start des Gegners vorbei ist, darf kein anderer Stein ziehen. Eine Blockade aus 6 Feldern ist nur erlaubt, wenn ein gegnerischer Stein davor steht.",
+"Settings": "Einstellungen",
+"Sound": "Ton",
+"Language": "Sprache",
+"No moves — the turn passes": "Keine Züge — der Gegner ist dran"
 },
 "es": {
 "Board Theme": "Tema",
@@ -711,7 +731,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Una ficha rival sola puede ser capturada: va a la barra y debe reentrar antes de mover otra. Cubo doblador: antes de tirar puedes proponer doblar la apuesta; el rival acepta o se rinde.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "Se puede capturar, pero la ficha que captura en tu propio cuadrante interior se detiene el resto del turno. Al sacar fichas, un dado que pueda sacar una ficha no puede gastarse dentro del cuadrante.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "Las fichas empiezan en esquinas opuestas y avanzan una hacia la otra. No se captura: al caer sobre una ficha rival sola la bloqueas y no puede moverse hasta que te vayas. Bloquear la última ficha rival en su punto de salida (la «madre») da 2 puntos al instante (si ya no te quedan fichas en tu salida).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Las 15 fichas empiezan en un punto, ambos mueven en sentido antihorario, sin capturas. Hasta que tu primera ficha pase la salida del rival, no puede moverse otra. No se permite un bloqueo de 6 puntos salvo que haya una ficha rival por delante."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Las 15 fichas empiezan en un punto, ambos mueven en sentido antihorario, sin capturas. Hasta que tu primera ficha pase la salida del rival, no puede moverse otra. No se permite un bloqueo de 6 puntos salvo que haya una ficha rival por delante.",
+"Settings": "Ajustes",
+"Sound": "Sonido",
+"Language": "Idioma",
+"No moves — the turn passes": "Sin movimientos — pasa el turno"
 },
 "fr": {
 "Board Theme": "Thème",
@@ -830,7 +854,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Un pion adverse isolé peut être frappé : il va sur la barre et doit rentrer avant tout autre coup. Videau : avant de lancer, vous pouvez proposer de doubler l’enjeu ; l’adversaire accepte ou abandonne.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "On peut frapper, mais un pion qui frappe dans votre propre jan intérieur s’arrête pour le reste du tour. Pendant la sortie, un dé qui peut sortir un pion ne peut pas être joué à l’intérieur du jan.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "Les pions partent de coins opposés et vont l’un vers l’autre. Pas de prise : en vous posant sur un pion adverse isolé, vous le bloquez jusqu’à votre départ. Bloquer le dernier pion adverse sur son point de départ (la « mère ») rapporte 2 points immédiatement (si vous n’avez plus de pions sur votre départ).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Les 15 pions partent d’une même case, les deux camps tournent dans le sens antihoraire, sans prise. Tant que votre premier pion n’a pas dépassé le départ adverse, aucun autre ne peut bouger. Un blocage de 6 cases est interdit sauf si un pion adverse est devant."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Les 15 pions partent d’une même case, les deux camps tournent dans le sens antihoraire, sans prise. Tant que votre premier pion n’a pas dépassé le départ adverse, aucun autre ne peut bouger. Un blocage de 6 cases est interdit sauf si un pion adverse est devant.",
+"Settings": "Réglages",
+"Sound": "Son",
+"Language": "Langue",
+"No moves — the turn passes": "Aucun coup — le tour passe"
 },
 "pt": {
 "Board Theme": "Tema",
@@ -949,7 +977,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Uma peça adversária sozinha pode ser capturada: vai para a barra e precisa reentrar antes de qualquer outra jogada. Cubo de dobra: antes de lançar você pode propor dobrar a aposta; o adversário aceita ou desiste.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "Pode capturar, mas a peça que captura no seu próprio quadrante interno para pelo resto da vez. Na retirada, um dado que possa retirar uma peça não pode ser gasto dentro do quadrante.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "As peças começam em cantos opostos e andam uma em direção à outra. Sem captura: ao parar sobre uma peça adversária sozinha, você a prende até sair dali. Prender a última peça adversária no ponto de partida (a «mãe») dá 2 pontos na hora (se você não tiver mais peças na sua partida).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "As 15 peças começam numa casa, os dois lados andam no sentido anti-horário, sem captura. Até sua primeira peça passar a partida do adversário, nenhuma outra pode andar. Bloqueio de 6 casas só vale se houver peça adversária à frente."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "As 15 peças começam numa casa, os dois lados andam no sentido anti-horário, sem captura. Até sua primeira peça passar a partida do adversário, nenhuma outra pode andar. Bloqueio de 6 casas só vale se houver peça adversária à frente.",
+"Settings": "Configurações",
+"Sound": "Som",
+"Language": "Idioma",
+"No moves — the turn passes": "Sem jogadas — a vez passa"
 },
 "id": {
 "Board Theme": "Tema",
@@ -1068,7 +1100,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "Bidak lawan yang sendirian bisa dipukul — masuk ke bar dan harus masuk kembali sebelum bidak lain bergerak. Kubus ganda: sebelum melempar kamu boleh menawarkan taruhan digandakan; lawan menerima atau menyerah.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "Boleh memukul, tetapi bidak yang memukul di papan rumahmu sendiri berhenti sampai akhir giliran. Saat mengeluarkan bidak, dadu yang bisa mengeluarkan bidak tidak boleh dipakai di dalam rumah.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "Bidak mulai dari sudut berseberangan dan bergerak saling mendekat. Tidak memukul: berhenti di atas bidak lawan yang sendirian akan menguncinya — ia tak bisa bergerak sampai kamu pergi. Mengunci bidak terakhir lawan di titik awalnya («induk») langsung memberi 2 poin (jika di titik awalmu sudah tidak ada bidak).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Ke-15 bidak mulai dari satu titik, kedua pihak bergerak berlawanan arah jarum jam, tanpa memukul. Sampai bidak pertamamu melewati titik awal lawan, bidak lain tidak boleh bergerak. Blok 6 titik tidak boleh kecuali ada bidak lawan di depannya."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "Ke-15 bidak mulai dari satu titik, kedua pihak bergerak berlawanan arah jarum jam, tanpa memukul. Sampai bidak pertamamu melewati titik awal lawan, bidak lain tidak boleh bergerak. Blok 6 titik tidak boleh kecuali ada bidak lawan di depannya.",
+"Settings": "Pengaturan",
+"Sound": "Suara",
+"Language": "Bahasa",
+"No moves — the turn passes": "Tidak ada langkah — giliran pindah ke lawan"
 },
 "hi": {
 "Board Theme": "थीम",
@@ -1187,7 +1223,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "प्रतिद्वंद्वी की अकेली गोटी मारी जा सकती है — वह बार पर जाती है और बाकी चालों से पहले वापस आनी चाहिए। डबलिंग क्यूब: फेंकने से पहले आप दाँव दोगुना करने का प्रस्ताव दे सकते हैं; प्रतिद्वंद्वी मानता है या हार मानता है।",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "मारना मना नहीं, पर अपने घर में मारने वाली गोटी उस चाल में आगे नहीं जाती। बाहर निकालते समय जिस पासे से गोटी निकल सकती है उसे घर के अंदर खर्च नहीं कर सकते।",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "गोटियाँ विपरीत कोनों से शुरू होकर एक-दूसरे की ओर चलती हैं। मारना मना: प्रतिद्वंद्वी की अकेली गोटी पर रुककर आप उसे बाँध देते हैं — आपके हटने तक वह नहीं चल सकती। प्रतिद्वंद्वी की शुरुआती खाने की आख़िरी गोटी («माँ») बाँधने पर तुरंत 2 अंक मिलते हैं (अगर आपकी शुरुआती खाने पर कोई गोटी न बची हो)।",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "सभी 15 गोटियाँ एक खाने से शुरू होती हैं, दोनों घड़ी की उलटी दिशा में चलते हैं, मारना मना। जब तक आपकी पहली गोटी प्रतिद्वंद्वी की शुरुआत पार न करे, कोई और गोटी नहीं चल सकती। 6 खानों का ब्लॉक तभी बन सकता है जब आगे प्रतिद्वंद्वी की गोटी हो।"
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "सभी 15 गोटियाँ एक खाने से शुरू होती हैं, दोनों घड़ी की उलटी दिशा में चलते हैं, मारना मना। जब तक आपकी पहली गोटी प्रतिद्वंद्वी की शुरुआत पार न करे, कोई और गोटी नहीं चल सकती। 6 खानों का ब्लॉक तभी बन सकता है जब आगे प्रतिद्वंद्वी की गोटी हो।",
+"Settings": "सेटिंग्स",
+"Sound": "आवाज़",
+"Language": "भाषा",
+"No moves — the turn passes": "कोई चाल नहीं — बारी प्रतिद्वंद्वी की"
 },
 "ar": {
 "Board Theme": "المظهر",
@@ -1306,7 +1346,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "يمكن ضرب قطعة الخصم المنفردة — تذهب إلى البار ويجب إدخالها قبل أي حركة أخرى. مكعب المضاعفة: قبل الرمي يمكنك عرض مضاعفة الرهان؛ يقبل الخصم أو يستسلم.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "الضرب مسموح، لكن القطعة التي تضرب داخل بيتك تتوقف بقية الدور. عند الإخراج لا يجوز صرف رقم يمكنه إخراج قطعة داخل البيت.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "تبدأ القطع من زاويتين متقابلتين وتتحرك نحو بعضها. لا ضرب: إذا نزلت على قطعة منفردة للخصم تحبسها فلا تتحرك حتى تغادر. حبس آخر قطعة للخصم على نقطة بدايته («الأم») يمنحك نقطتين فورًا (إذا لم يبقَ لك قطع على نقطة بدايتك).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "تبدأ القطع الخمس عشرة من نقطة واحدة، ويتحرك الطرفان عكس عقارب الساعة، بلا ضرب. حتى تتجاوز قطعتك الأولى بداية الخصم لا تتحرك أي قطعة أخرى. لا يجوز بناء حاجز من 6 نقاط إلا إذا كانت أمامه قطعة للخصم."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "تبدأ القطع الخمس عشرة من نقطة واحدة، ويتحرك الطرفان عكس عقارب الساعة، بلا ضرب. حتى تتجاوز قطعتك الأولى بداية الخصم لا تتحرك أي قطعة أخرى. لا يجوز بناء حاجز من 6 نقاط إلا إذا كانت أمامه قطعة للخصم.",
+"Settings": "الإعدادات",
+"Sound": "الصوت",
+"Language": "اللغة",
+"No moves — the turn passes": "لا حركات — ينتقل الدور إلى الخصم"
 },
 "fa": {
 "Board Theme": "پوسته",
@@ -1425,7 +1469,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "مهره تنهای حریف را می‌توان زد — به بار می‌رود و باید پیش از هر حرکت دیگری دوباره وارد شود. تاس دوبل: پیش از پرتاب می‌توانید دو برابر کردن شرط را پیشنهاد دهید؛ حریف می‌پذیرد یا تسلیم می‌شود.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "زدن مجاز است، اما مهره‌ای که در خانه خودتان می‌زند تا پایان نوبت می‌ایستد. هنگام خارج کردن، تاسی که می‌تواند مهره‌ای را خارج کند نباید داخل خانه خرج شود.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "مهره‌ها از گوشه‌های روبه‌رو شروع می‌کنند و به سوی هم می‌روند. زدن ممنوع است: با نشستن روی مهره تنهای حریف آن را حبس می‌کنید — تا شما نروید حرکت نمی‌کند. حبس آخرین مهره حریف در خانه شروعش («مادر») فوراً ۲ امتیاز می‌دهد (اگر در خانه شروع خودتان مهره‌ای نمانده باشد).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "هر ۱۵ مهره از یک خانه شروع می‌کنند، هر دو طرف خلاف جهت عقربه‌ها می‌روند، بدون زدن. تا مهره اول شما از شروع حریف نگذرد، مهره دیگری حرکت نمی‌کند. سد ۶ خانه‌ای مجاز نیست مگر اینکه جلوتر مهره حریف باشد."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "هر ۱۵ مهره از یک خانه شروع می‌کنند، هر دو طرف خلاف جهت عقربه‌ها می‌روند، بدون زدن. تا مهره اول شما از شروع حریف نگذرد، مهره دیگری حرکت نمی‌کند. سد ۶ خانه‌ای مجاز نیست مگر اینکه جلوتر مهره حریف باشد.",
+"Settings": "تنظیمات",
+"Sound": "صدا",
+"Language": "زبان",
+"No moves — the turn passes": "حرکتی نیست — نوبت به حریف می‌رسد"
 },
 "ja": {
 "Board Theme": "テーマ",
@@ -1544,7 +1592,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "相手の単独の駒はヒットでき、その駒はバーに置かれ、他の駒より先に再入場しなければなりません。ダブリングキューブ：振る前に賭けの倍増を提案でき、相手は受けるか降参します。",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "ヒットはできますが、自分のインナーボードでヒットした駒はその手番の残りは動けません。ベアオフ中、駒を上げられる出目をインナーボード内で使ってはいけません。",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "駒は対角の隅から出発し、互いに向かって進みます。ヒットはなく、相手の単独の駒に乗るとその駒を封じ、あなたが離れるまで動けません。相手の出発点に残った最後の駒（「母」）を封じると即座に2点の勝ち（自分の出発点に駒が残っていない場合）。",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15個の駒は1つのポイントから出発し、両者とも反時計回り、ヒットはありません。最初の駒が相手の出発点を越えるまで、他の駒は動かせません。前方に相手の駒がない限り6ポイントのブロックは作れません。"
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15個の駒は1つのポイントから出発し、両者とも反時計回り、ヒットはありません。最初の駒が相手の出発点を越えるまで、他の駒は動かせません。前方に相手の駒がない限り6ポイントのブロックは作れません。",
+"Settings": "設定",
+"Sound": "サウンド",
+"Language": "言語",
+"No moves — the turn passes": "動かせません — 相手の番です"
 },
 "ko": {
 "Board Theme": "테마",
@@ -1663,7 +1715,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "혼자 있는 상대 말은 잡을 수 있으며, 잡힌 말은 바로 가고 다른 말보다 먼저 다시 들어와야 합니다. 더블링 큐브: 굴리기 전에 판돈을 두 배로 올리자고 제안할 수 있고, 상대는 수락하거나 포기합니다.",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "잡기는 가능하지만 자기 홈에서 잡은 말은 그 차례 동안 더 움직이지 않습니다. 말을 빼낼 때 말을 빼낼 수 있는 주사위를 홈 안에서 쓸 수 없습니다.",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "말은 대각선 반대 구석에서 출발해 서로를 향해 움직입니다. 잡기는 없고, 혼자 있는 상대 말 위에 올라가면 그 말을 가둬 내가 떠날 때까지 움직일 수 없습니다. 상대 출발점에 남은 마지막 말(«어머니»)을 가두면 즉시 2점 승리입니다(내 출발점에 말이 남아 있지 않은 경우).",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15개의 말은 한 칸에서 출발하며 양쪽 모두 시계 반대 방향, 잡기는 없습니다. 첫 말이 상대 출발점을 지나기 전에는 다른 말을 움직일 수 없습니다. 앞쪽에 상대 말이 없으면 6칸 블록을 만들 수 없습니다."
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15개의 말은 한 칸에서 출발하며 양쪽 모두 시계 반대 방향, 잡기는 없습니다. 첫 말이 상대 출발점을 지나기 전에는 다른 말을 움직일 수 없습니다. 앞쪽에 상대 말이 없으면 6칸 블록을 만들 수 없습니다.",
+"Settings": "설정",
+"Sound": "소리",
+"Language": "언어",
+"No moves — the turn passes": "이동 불가 — 상대 차례로 넘어갑니다"
 },
 "zh-Hans": {
 "Board Theme": "主题",
@@ -1782,7 +1838,11 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "对方单独的棋子可以被打——它被放到中间栏上，必须先重新进场才能走其他棋子。加倍骰：掷骰前可提议把赌注加倍，对方接受或认输。",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "可以打子，但在自己内盘打子的棋子本轮剩余时间不能再动。移出阶段，能移出棋子的点数不能用在内盘里。",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "棋子从对角出发，相向而行。不能吃子：停在对方单独的棋子上就把它压住，在你离开前它不能移动。压住对方起点上的最后一枚棋子（「母子」）立即获胜得 2 分（前提是你自己的起点已没有棋子）。",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15 枚棋子从同一个点出发，双方都逆时针走，不能吃子。在你的第一枚棋子越过对方起点前，其他棋子不能移动。除非前方有对方棋子，否则不能形成 6 点封锁。"
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15 枚棋子从同一个点出发，双方都逆时针走，不能吃子。在你的第一枚棋子越过对方起点前，其他棋子不能移动。除非前方有对方棋子，否则不能形成 6 点封锁。",
+"Settings": "设置",
+"Sound": "声音",
+"Language": "语言",
+"No moves — the turn passes": "无棋可走 — 轮到对手"
 },
 "zh-Hant": {
 "Board Theme": "主題",
@@ -1901,6 +1961,10 @@
 "A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.": "對方單獨的棋子可以被打——它被放到中間欄上，必須先重新進場才能走其他棋子。加倍骰：擲骰前可提議把賭注加倍，對方接受或認輸。",
 "Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.": "可以打子，但在自己內盤打子的棋子本輪剩餘時間不能再動。移出階段，能移出棋子的點數不能用在內盤裡。",
 "Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).": "棋子從對角出發，相向而行。不能吃子：停在對方單獨的棋子上就把它壓住，在你離開前它不能移動。壓住對方起點上的最後一枚棋子（「母子」）立即獲勝得 2 分（前提是你自己的起點已沒有棋子）。",
-"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15 枚棋子從同一個點出發，雙方都逆時針走，不能吃子。在你的第一枚棋子越過對方起點前，其他棋子不能移動。除非前方有對方棋子，否則不能形成 6 點封鎖。"
+"All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.": "15 枚棋子從同一個點出發，雙方都逆時針走，不能吃子。在你的第一枚棋子越過對方起點前，其他棋子不能移動。除非前方有對方棋子，否則不能形成 6 點封鎖。",
+"Settings": "設定",
+"Sound": "聲音",
+"Language": "語言",
+"No moves — the turn passes": "無棋可走 — 輪到對手"
 }
 }

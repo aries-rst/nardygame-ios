@@ -16,6 +16,9 @@ final class DailyPuzzleController: ObservableObject {
     @Published var hintFrom: Int?
     @Published var dailyRecord = NardyDaily.info()
 
+    @Published var anim: NMoveAnim? = nil
+    let roller = DiceRoller()
+
     var puzzle: NPuzzle?
     private var undoStack: [NGState] = []
     private var isReplay = false
@@ -53,7 +56,9 @@ final class DailyPuzzleController: ObservableObject {
         turnIndex = 0
         undoStack = []
         hintFrom = nil
+        anim = nil
         phase = .playing
+        roller.roll {}
     }
 
     var movablePoints: Set<Int> {
@@ -67,23 +72,31 @@ final class DailyPuzzleController: ObservableObject {
     var canUndo: Bool { !undoStack.isEmpty }
 
     func tapPoint(_ physical: Int) {
+        guard anim == nil, roller.faces == nil else { return }
         let ownFrom = NEngine.pathOf(.long, 0, physical)
         let candidates = NEngine.legalSteps(state).filter { $0.from == ownFrom }
         guard let chosen = candidates.sorted(by: { a, b in
             let aOff = a.to == 24; let bOff = b.to == 24
             if aOff != bOff { return aOff }
             return a.die < b.die
-        }).first else { return }
+        }).first else { Sfx.shared.play("err"); return }
         undoStack.append(state)
         hintFrom = nil
+        anim = NMoveAnim.between(state, chosen.state, 0, 0.34)
+        Sfx.shared.play("move")
         state = chosen.state
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.36) { [weak self] in self?.landed() }
+    }
+
+    private func landed() {
+        anim = nil
         if state.off[0] == 15 || state.left.isEmpty || NEngine.legalSteps(state).isEmpty {
             finishTurnAndCheck()
         }
     }
 
     func undo() {
-        guard let prev = undoStack.popLast() else { return }
+        guard anim == nil, let prev = undoStack.popLast() else { return }
         state = prev
         hintFrom = nil
     }
@@ -101,16 +114,19 @@ final class DailyPuzzleController: ObservableObject {
             if !isReplay { NardyDaily.recordSolved(dateNum: dateNum) }
             dailyRecord = NardyDaily.info()
             phase = .solved
+            Sfx.shared.play("win")
             return
         }
         turnIndex += 1
         if turnIndex >= pz.turns {
             phase = .failed
+            Sfx.shared.play("lose")
             return
         }
         let ended = NEngine.endTurn(state)
         state = NEngine.setDice(ended, pz.dice[turnIndex][0], pz.dice[turnIndex][1])
         undoStack = []
+        roller.roll {}
     }
 }
 
@@ -233,7 +249,7 @@ struct DailyPuzzleView: View {
                 board
                 VStack(spacing: 10) {
                     progress
-                    HStack(spacing: 8) { diceFaces }
+                    HStack(spacing: 8) { DiceView(state: c.state, roller: c.roller) }.environment(\.layoutDirection, .leftToRight)
                     HStack(spacing: 18) { tools }
                 }
                 .foregroundStyle(sand)
@@ -246,7 +262,7 @@ struct DailyPuzzleView: View {
                 Spacer(minLength: 0)
                 progress
                 HStack(spacing: 10) {
-                    diceFaces
+                    HStack(spacing: 10) { DiceView(state: c.state, roller: c.roller) }.environment(\.layoutDirection, .leftToRight)
                     Spacer()
                     tools
                 }
@@ -270,17 +286,6 @@ struct DailyPuzzleView: View {
         Text(t("Off: {0}/15", "Выведено: {0}/15", c.state.off[0]))
             .font(.headline)
             .foregroundStyle(gold)
-    }
-
-    private var diceFaces: some View {
-        ForEach(Array(c.state.dice.enumerated()), id: \.offset) { _, value in
-            Text("\(value)")
-                .font(.title3.bold())
-                .frame(width: 34, height: 34)
-                .background(gold)
-                .foregroundStyle(night)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
     }
 
     @ViewBuilder

@@ -30,6 +30,7 @@ struct NardyBoardSnapshot {
     var cubeOwner: Int = -1
     var sameDirection: Bool = true   // cfg.same — picks which side black's bear-off tray sits on
     var hintPoint: Int? = nil        // daily puzzle only
+    var anim: NMoveAnim? = nil       // the checker in flight
 }
 
 /// Classic triangular board — a SwiftUI `Canvas` port of the per-frame parts
@@ -57,11 +58,23 @@ struct NardyBoardCanvas: View {
             let oy = (h - NardyBoardGeo.H * scale) / 2
             let snap = snapshot
             let p = pal
-            Canvas { context, _ in
-                context.translateBy(x: ox, y: oy)
-                context.scaleBy(x: scale, y: scale)
-                NardyBoardBg.paint(context, pal: p)
-                NardyBoardCanvas.drawDynamic(&context, snap: snap, pal: p)
+            ZStack {
+                Canvas { context, _ in
+                    context.translateBy(x: ox, y: oy)
+                    context.scaleBy(x: scale, y: scale)
+                    NardyBoardBg.paint(context, pal: p)
+                }
+                TimelineView(.animation(paused: snap.anim == nil)) { time in
+                    Canvas { context, _ in
+                        context.translateBy(x: ox, y: oy)
+                        context.scaleBy(x: scale, y: scale)
+                        NardyBoardCanvas.drawDynamic(&context, snap: NardyBoardCanvas.withoutFlying(snap), pal: p)
+                        if let a = snap.anim {
+                            let at = a.position(time.date)
+                            NardyBoardCanvas.drawChecker(&context, x: at.x, y: at.y, p: a.p, pal: p)
+                        }
+                    }
+                }
             }
             .contentShape(Rectangle())
             .gesture(
@@ -88,6 +101,20 @@ struct NardyBoardCanvas: View {
                 return
             }
         }
+    }
+
+    /// The checker in flight is not drawn at its new place until it lands.
+    private static func withoutFlying(_ s: NardyBoardSnapshot) -> NardyBoardSnapshot {
+        guard let a = s.anim else { return s }
+        var n = s
+        n.movablePoints = []
+        n.movableBar = false
+        if a.point < 0 {
+            if a.p == 0 { n.off0 = max(0, n.off0 - 1) } else { n.off1 = max(0, n.off1 - 1) }
+        } else {
+            if a.p == 0 { n.points[a.point].n0 = max(0, n.points[a.point].n0 - 1) } else { n.points[a.point].n1 = max(0, n.points[a.point].n1 - 1) }
+        }
+        return n
     }
 
     // MARK: - Dynamic layer (checkers, bar, cube, trays, highlights)
@@ -228,7 +255,7 @@ extension NardyGameController {
             off0: state.off[0], off1: state.off[1], mySeat: localSeat,
             movablePoints: mv.points, movableBar: mv.bar,
             showCube: cfg.cube, cube: state.cube, cubeOwner: state.cubeOwner,
-            sameDirection: cfg.same, hintPoint: nil
+            sameDirection: cfg.same, hintPoint: nil, anim: anim
         )
     }
 }
@@ -246,7 +273,7 @@ extension DailyPuzzleController {
             points: points, bar0: 0, bar1: 0, off0: state.off[0], off1: 0,
             mySeat: 0, movablePoints: movablePoints, movableBar: false,
             showCube: false, cube: 1, cubeOwner: -1, sameDirection: true,
-            hintPoint: hintFrom
+            hintPoint: hintFrom, anim: anim
         )
     }
 }

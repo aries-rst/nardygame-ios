@@ -123,8 +123,18 @@ final class NardyGameController: ObservableObject {
     @Published var state: NGState
     @Published var cubeOfferPending = false // vs-bot only: bot offered, human must respond
     @Published var incomingCubeOffer = false // network only: the opponent offered, this device's human must respond
-    @Published var winnerSeat: Int? = nil
+    @Published var winnerSeat: Int? = nil {
+        didSet {
+            guard let w = winnerSeat, oldValue == nil else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [localSeat] in Sfx.shared.play(w == localSeat ? "win" : "lose") }
+        }
+    }
     @Published var winnerPoints: Int = 0
+    @Published var anim: NMoveAnim? = nil   // the checker that is moving now
+    @Published var noMoves = false          // the roll gives no legal move: shown for a moment, then the turn passes
+    @Published private(set) var busy = false // dice or a checker are moving, or the bot is playing
+    let roller = DiceRoller()
+    private var game = 0                    // changes with every new match, so that delayed steps of an old one stop
     @Published var isRollPending = false // network only: fair-dice commit/reveal exchange in flight
 
     /// The rules of the shared state: a guest always plays by the rules the host has chosen.
@@ -153,17 +163,17 @@ final class NardyGameController: ObservableObject {
     // MARK: - Turn queries
 
     func canRoll(seat: Int) -> Bool {
-        state.turn == seat && state.dice.isEmpty && winnerSeat == nil && !cubeOfferPending && !isRollPending
+        state.turn == seat && state.dice.isEmpty && winnerSeat == nil && !cubeOfferPending && !isRollPending && !busy
     }
 
     func canOfferDouble(seat: Int) -> Bool {
-        multiplayer == nil && seat == 0 && NEngine.canOffer(state, 0, false) && state.dice.isEmpty && winnerSeat == nil
+        !busy && multiplayer == nil && seat == 0 && NEngine.canOffer(state, 0, false) && state.dice.isEmpty && winnerSeat == nil
     }
 
     /// Physical board points (0...23) the given seat may currently move a
     /// checker from, plus a synthetic "bar" entry when true is included.
     func movable(seat: Int) -> (points: Set<Int>, bar: Bool) {
-        guard state.turn == seat, winnerSeat == nil, !state.dice.isEmpty else { return ([], false) }
+        guard state.turn == seat, winnerSeat == nil, !state.dice.isEmpty, !busy else { return ([], false) }
         var pts = Set<Int>(); var bar = false
         for step in NEngine.legalSteps(state) {
             if step.from == -1 { bar = true }
@@ -178,7 +188,6 @@ final class NardyGameController: ObservableObject {
         guard canRoll(seat: seat) else { return }
         if multiplayer == nil {
             performRoll()
-            botTurnIfNeeded()
         } else {
             guard seat == localSeat else { return }
             beginFairRoll()
@@ -188,15 +197,42 @@ final class NardyGameController: ObservableObject {
     private func performRoll() {
         let a = NEngine.fairDie(); let b = NEngine.fairDie()
         NardyStats.shared.recordRoll(isBot: false, a, b)
-        applyRolledDice(a, b)
+        busy = true
+        roller.roll { [weak self] in
+            guard let self = self else { return }
+            self.busy = false
+            self.applyRolledDice(a, b)
+        }
+    }
+
+    private func after(_ seconds: Double, _ run: @escaping (NardyGameController) -> Void) {
+        let id = game
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
+            guard let self = self, self.game == id else { return }
+            run(self)
+        }
     }
 
     private func applyRolledDice(_ a: Int, _ b: Int) {
         state = NEngine.setDice(state, a, b)
-        if NEngine.legalSteps(state).isEmpty {
-            state = NEngine.endTurn(state)
-            checkWinner()
+        guard NEngine.legalSteps(state).isEmpty else { return }
+        noMoves = true
+        busy = true
+        after(1.6) { c in
+            c.noMoves = false
+            c.busy = false
+            c.state = NEngine.endTurn(c.state)
+            c.checkWinner()
+            if c.multiplayer == nil { c.botTurnIfNeeded() } else { c.broadcast() }
         }
+    }
+
+    /// Shows the step between two states with a flying checker and its sound.
+    private func animate(_ old: NGState, _ new: NGState, _ p: Int, _ seconds: Double) {
+        guard let a = NMoveAnim.between(old, new, p, seconds) else { return }
+        anim = a
+        Sfx.shared.play("move")
+        after(a.duration) { c in if c.anim == a { c.anim = nil } }
     }
 
     // MARK: - Fair dice over network (see `FairDice`)
@@ -219,6 +255,7 @@ final class NardyGameController: ObservableObject {
     /// the host applies it and broadcasts; the guest just waits for that.
     private func applyFairRoll(_ a: Int, _ b: Int) {
         guard localSeat == 0 else { return }
+        roller.roll {}  // the values are already fixed and sent; the dice only tumble on the screen
         applyRolledDice(a, b)
         broadcast()
     }
@@ -300,12 +337,13 @@ final class NardyGameController: ObservableObject {
     func tapPoint(_ physical: Int, seat: Int) {
         guard winnerSeat == nil, state.turn == seat, !state.dice.isEmpty else { return }
         let ownFrom = physical == -1 ? -1 : NEngine.pathOf(variant, seat, physical)
+        guard !busy, anim == nil else { return }
         let candidates = NEngine.legalSteps(state).filter { $0.from == ownFrom }
         guard let chosen = candidates.sorted(by: { a, b in
             let aOff = a.to == 24; let bOff = b.to == 24
             if aOff != bOff { return aOff }
             return a.die < b.die
-        }).first else { return }
+        }).first else { Sfx.shared.play("err"); return }
 
         if multiplayer == nil {
             applyAndContinue(chosen.state)
@@ -321,6 +359,7 @@ final class NardyGameController: ObservableObject {
     }
 
     private func applyAndContinue(_ next: NGState) {
+        animate(state, next, state.turn, 0.34)
         state = next
         if state.left.isEmpty || NEngine.legalSteps(state).isEmpty {
             state = NEngine.endTurn(state)
@@ -345,27 +384,62 @@ final class NardyGameController: ObservableObject {
 
     private func botTurnIfNeeded() {
         guard multiplayer == nil, state.turn == 1, winnerSeat == nil else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-            guard let self = self, self.winnerSeat == nil else { return }
-            if NEngine.canOffer(self.state, 1, false) && NEngine.botShouldDouble(self.state, 1) {
-                self.cubeOfferPending = true
+        busy = true
+        after(0.65) { c in
+            guard c.winnerSeat == nil else { c.busy = false; return }
+            if NEngine.canOffer(c.state, 1, false) && NEngine.botShouldDouble(c.state, 1) {
+                c.busy = false
+                c.cubeOfferPending = true
                 return
             }
-            self.playBotTurn()
+            c.playBotTurn()
         }
     }
 
     private func playBotTurn() {
         let a = NEngine.fairDie(); let b = NEngine.fairDie()
         NardyStats.shared.recordRoll(isBot: true, a, b)
-        state = NEngine.setDice(state, a, b)
-        let seq = NEngine.aiChoose(state, botLevel)
-        if let last = seq.last { state = last.state }
-        state = NEngine.endTurn(state)
-        checkWinner()
+        busy = true
+        roller.roll { [weak self] in
+            guard let self = self else { return }
+            self.state = NEngine.setDice(self.state, a, b)
+            let seq = NEngine.aiChoose(self.state, self.botLevel).map { $0.state }
+            self.noMoves = seq.isEmpty
+            self.after(seq.isEmpty ? 1.6 : 0.6) { $0.playBotSteps(seq) }
+        }
     }
 
+    /// The bot moves one checker at a time, so that the player can follow it.
+    private func playBotSteps(_ steps: [NGState]) {
+        guard let next = steps.first, NEngine.winner(state) < 0 else {
+            noMoves = false
+            busy = false
+            state = NEngine.endTurn(state)
+            checkWinner()
+            return
+        }
+        animate(state, next, 1, 0.42)
+        state = next
+        after(steps.count > 1 ? 0.95 : 0.6) { $0.playBotSteps(Array(steps.dropFirst())) }
+    }
+
+    #if DEBUG
+    /// For the check pictures: a checker stopped half-way.
+    func demo() {
+        guard let st = NEngine.legalSteps(state).first, var a = NMoveAnim.between(state, st.state, state.turn, 100) else { return }
+        a.start = Date().addingTimeInterval(-50)
+        a.duration = 100
+        state = st.state
+        anim = a
+    }
+    #endif
+
     func newMatch() {
+        game += 1
+        roller.cancel()
+        anim = nil
+        noMoves = false
+        busy = false
         state = NEngine.newGame(variant)
         winnerSeat = nil
         winnerPoints = 0
@@ -394,7 +468,10 @@ final class NardyGameController: ObservableObject {
             guard let self = self, let msg = try? JSONDecoder().decode(NNetMessage.self, from: data) else { return }
             DispatchQueue.main.async {
                 if let deal = msg.deal {
-                    self.state = deal.toState()
+                    let old = self.state, new = deal.toState()
+                    self.state = new
+                    if old.dice.isEmpty && !new.dice.isEmpty { self.roller.roll {} } else { self.animate(old, new, old.turn, 0.42) }
+                    self.noMoves = !new.dice.isEmpty && deal.winnerSeat == nil && NEngine.legalSteps(new).isEmpty
                     if let ws = deal.winnerSeat {
                         self.winnerSeat = ws
                         self.winnerPoints = deal.winnerPoints ?? 0
@@ -434,7 +511,7 @@ final class NardyGameController: ObservableObject {
     }
 
     private func hostApplyIntent(_ intent: NIntent) {
-        guard state.turn == 1, winnerSeat == nil else { return }
+        guard state.turn == 1, winnerSeat == nil, !busy else { return }
         let candidates = NEngine.legalSteps(state).filter { $0.from == intent.from && $0.die == intent.die }
         guard let chosen = candidates.first else { return }
         applyAndContinue(chosen.state)
@@ -451,6 +528,7 @@ struct GameView: View {
     @StateObject private var controller: NardyGameController
     @Environment(\.dismiss) private var dismiss
     @Environment(\.verticalSizeClass) private var vSize
+    @ObservedObject private var sfx = Sfx.shared
     @State private var showThemePicker = false
     @State private var leavingGame = false
 
@@ -502,10 +580,17 @@ struct GameView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { sfx.enabled.toggle() } label: { Image(systemName: sfx.enabled ? "speaker.wave.2.fill" : "speaker.slash.fill") }
+                    .accessibilityLabel(t("Sound", "Звук"))
+            }
+        }
         #if DEBUG
         .onAppear {
             guard Shots.active else { return }
             controller.state = Shots.midGame(controller.variant)
+            if Shots.theme == "move" { controller.demo() }
             if Shots.name == "themes" { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { showThemePicker = true } }
         }
         #endif
@@ -521,7 +606,7 @@ struct GameView: View {
         } message: {
             Text(t("Your opponent offers to double the stakes to {0}.", "Соперник предлагает удвоить ставку до {0}.", controller.state.cube * 2))
         }
-        .alert(t("Game Over", "Игра окончена"), isPresented: Binding(get: { controller.winnerSeat != nil && !leavingGame }, set: { _ in })) {
+        .alert(t("Game Over", "Игра окончена"), isPresented: Binding(get: { controller.winnerSeat != nil && !leavingGame && controller.anim == nil }, set: { _ in })) {
             Button(t("New Game", "Новая игра")) {
                 if controller.multiplayer == nil {
                     leavingGame = true
@@ -554,7 +639,7 @@ struct GameView: View {
             Text(variantTitle).font(.caption.bold()).foregroundStyle(turquoise)
             Text(headerTurnText).font(.headline).foregroundStyle(gold)
             Spacer(minLength: 0)
-            HStack(spacing: 8) { diceFaces }
+            HStack(spacing: 8) { DiceView(state: controller.state, roller: controller.roller) }.environment(\.layoutDirection, .leftToRight)
             rollControl
             if controller.state.bar[0] > 0 || controller.state.bar[1] > 0 { barButton }
             cubeRow
@@ -665,7 +750,7 @@ struct GameView: View {
 
     private var diceAndBarRow: some View {
         HStack(spacing: 14) {
-            HStack(spacing: 10) { diceFaces }
+            HStack(spacing: 10) { DiceView(state: controller.state, roller: controller.roller) }.environment(\.layoutDirection, .leftToRight)
             rollControl
             Spacer()
             if controller.state.bar[0] > 0 || controller.state.bar[1] > 0 {
@@ -675,20 +760,11 @@ struct GameView: View {
         .frame(minHeight: 34)
     }
 
-    private var diceFaces: some View {
-        ForEach(Array(controller.state.dice.enumerated()), id: \.offset) { _, value in
-            Text("\(value)")
-                .font(.title3.bold())
-                .frame(width: 34, height: 34)
-                .background(gold)
-                .foregroundStyle(night)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-        }
-    }
-
     @ViewBuilder
     private var rollControl: some View {
-        if controller.canRoll(seat: mySeat) {
+        if controller.noMoves {
+            Text(t("No moves — the turn passes", "Ходов нет — ход переходит")).font(.caption.bold()).foregroundStyle(gold).lineLimit(2).multilineTextAlignment(.center)
+        } else if controller.canRoll(seat: mySeat) {
             Button {
                 controller.requestRoll(seat: mySeat)
             } label: {

@@ -37,6 +37,7 @@ struct ContentView: View {
     @State private var showPremium = false
     @State private var showLobby = false
     @State private var showStats = false
+    @State private var showSettings = false
     @State private var showDailyPuzzle = false
 
     private let night = Color(red: 0.05, green: 0.16, blue: 0.20)
@@ -101,6 +102,11 @@ struct ContentView: View {
                             } label: {
                                 secondaryLabel(t("Stats", "Статистика"), system: "chart.bar.fill")
                             }
+                            Button {
+                                showSettings = true
+                            } label: {
+                                secondaryLabel(t("Settings", "Настройки"), system: "gearshape.fill")
+                            }
                         }
 
                         SiteLinksSection(accent: gold, textColor: sand, cardFill: turquoise.opacity(0.18))
@@ -125,6 +131,9 @@ struct ContentView: View {
             }
             .sheet(isPresented: $showPremium) {
                 PremiumView(store: store).environment(\.layoutDirection, lang.direction)
+            }
+            .sheet(isPresented: $showSettings) {
+                SettingsView(store: store).environment(\.layoutDirection, lang.direction)
             }
             .sheet(isPresented: $showStats) {
                 NardyStatsView().environment(\.layoutDirection, lang.direction)
@@ -164,6 +173,7 @@ struct ContentView: View {
         case "daily": showDailyPuzzle = true
         case "themes": showGame = true
         case "stats": showStats = true
+        case "settings": showSettings = true
         case "premium": showPremium = true
         case "lobby": showLobby = true
         default: break
@@ -315,10 +325,11 @@ struct ContentView: View {
     private func secondaryLabel(_ text: String, system: String) -> some View {
         VStack(spacing: 6) {
             Image(systemName: system).font(.title3)
-            Text(text).font(.caption.bold())
+            Text(text).font(.caption.bold()).lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.75)
         }
         .foregroundStyle(sand)
-        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, minHeight: 52)
         .padding(.vertical, 12)
         .background(
             RoundedRectangle(cornerRadius: 12)
