@@ -159,7 +159,7 @@ struct DailyPuzzleView: View {
         .onAppear {
             c.checkToday()
             #if DEBUG
-            if Shots.active { DispatchQueue.main.asyncAfter(deadline: .now() + 6) { c.beginPlaying() } }
+            if Shots.active { for k in 1...30 { DispatchQueue.main.asyncAfter(deadline: .now() + Double(k)) { if c.phase == .intro { c.beginPlaying() } } } }
             #endif
         }
     }
