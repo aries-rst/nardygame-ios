@@ -69,6 +69,12 @@ final class NBrain {
         return single ? 2 * y[0] - 1 : 2 * y[0] - 1 + y[1] + y[2] - y[3] - y[4]
     }
 
+    /// The best position right after the move, without looking ahead.
+    func greedy(_ s: NGState) -> [NStep] {
+        let all = NEngine.allFinals(s)
+        return (all.max { value($0.state, s.turn, single: false) < value($1.state, s.turn, single: false) } ?? all[0]).seq
+    }
+
     /// Looks one turn ahead: over all 21 rolls of the opponent for the best few moves.
     func choose(_ s: NGState, single: Bool) -> [NStep] {
         let p = s.turn

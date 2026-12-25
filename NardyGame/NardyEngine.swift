@@ -467,6 +467,10 @@ enum NEngine {
     /// level: 0 easy, 1 medium, 2 hard, 3 master. `single`: one game, double wins do not count (used by master).
     static func aiChoose(_ s: NGState, _ level: Int, single: Bool = true) -> [NStep] {
         if level >= 3 && NBrain.shared.ready { return NBrain.shared.choose(s, single: single) }
+        // hard: more than half of the moves come from the same network, without looking ahead
+        if level == 2 && NBrain.shared.ready {
+            return Int.random(in: 0..<100) < 60 ? NBrain.shared.greedy(s) : aiChoose(s, 1)
+        }
         let p = s.turn
         let finals = allFinals(s)
         if finals.count == 1 { return finals[0].seq }
