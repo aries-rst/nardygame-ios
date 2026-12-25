@@ -86,7 +86,7 @@ struct ContentView: View {
                             Button {
                                 showPremium = true
                             } label: {
-                                menuLabel(store.isPremium ? t("Premium Active", "Premium активен") : t("Premium — \(store.priceText)", "Premium — \(store.priceText)"), system: store.isPremium ? "crown.fill" : "crown")
+                                menuLabel(store.isPremium ? t("Premium Active", "Premium активен") : t("Premium — {0}", "Premium — {0}", store.priceText), system: store.isPremium ? "crown.fill" : "crown")
                             }
                         }
 
@@ -146,7 +146,7 @@ struct ContentView: View {
     /// Opens a screen for the pictures made by the GitHub build ("-shot short_en"); not in the App Store build.
     private func openShot() {
         guard let name = Shots.name else { return }
-        AppLang.shared.isRussian = Shots.lang == "ru"
+        AppLang.shared.code = Shots.lang
         NardyBoardTheme.shared.id = Shots.theme
         Shots.turn()
         if let v = NVariant(rawValue: name) { options.variant = v; showGame = true; return }
@@ -169,12 +169,18 @@ struct ContentView: View {
     private var languageToggle: some View {
         HStack {
             Spacer()
-            Button {
-                AppLang.shared.isRussian.toggle()
+            Menu {
+                ForEach(AppLang.all, id: \.code) { l in
+                    Button {
+                        AppLang.shared.code = l.code
+                    } label: {
+                        if l.code == lang.code { Label(l.name, systemImage: "checkmark") } else { Text(l.name) }
+                    }
+                }
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "globe")
-                    Text(lang.isRussian ? "EN" : "RU").fontWeight(.semibold)
+                    Text(lang.name).fontWeight(.semibold)
                 }
                 .font(.caption)
                 .foregroundStyle(sand)
@@ -236,15 +242,15 @@ struct ContentView: View {
     private var variantHelp: String {
         switch options.variant {
         case .long:
-            return t("Both players move the same direction around the board. No hitting — any point may hold both colors. 6-in-a-row prime illegal unless an opponent is ahead of it.", "Оба игрока ходят в одну сторону. Без боя — на любом пункте могут стоять шашки обоих цветов. 6 подряд занятых пунктов запрещены, если впереди нет шашки соперника.")
+            return t("All 15 checkers start on the \"head\" and both sides move counter-clockwise. No hitting, and you may not land on a point held by the opponent. Only one checker may leave the head per turn (two on the first turn with 6-6, 4-4 or 3-3). A block of 6 consecutive points is not allowed unless an opponent checker is already ahead of it.", "Все 15 шашек стартуют с «головы», обе стороны идут против часовой стрелки. Бить нельзя, на пункт с шашкой соперника ставить нельзя. С головы — одна шашка за ход (в первом ходе при дублях 6-6, 4-4, 3-3 — две). Нельзя строить блок из 6 пунктов подряд, если впереди него нет ни одной шашки соперника.")
         case .short:
-            return t("Classic backgammon: opposite directions, hitting sends a blot to the bar, doubling cube included.", "Классические короткие нарды: ходы в разные стороны, бой отправляет шашку на бар, есть куб удвоения.")
+            return t("A single opponent checker can be hit — it goes to the bar and must re-enter before anything else moves. Doubling cube: before rolling you may offer to double the stake; the opponent takes or drops.", "Одиночную шашку соперника можно бить — она уходит на бар и должна снова войти в игру; пока она на баре, другими ходить нельзя. Куб удвоения: перед броском можно предложить удвоить ставку, соперник принимает или сдаётся.")
         case .tavla:
-            return t("Turkish backgammon: hitting, but a die that can bear a checker off may not be wasted on a smaller move, and a checker that hits can't move again that turn.", "Турецкая тавла: бой есть, но кость, которой можно вывести шашку, нельзя потратить на меньший ход; ударившая шашка не ходит повторно в этот ход.")
+            return t("Hitting is allowed, but a checker that hits in your own home board stops for the rest of the turn. While bearing off, a die that can bear a checker off may not be spent inside the home board.", "Бить можно, но шашка, побившая в своём доме, в этот ход дальше не идёт. При выбросе нельзя тратить кубик внутри дома, если им можно выбросить шашку.")
         case .plakoto:
-            return t("A lone blot gets pinned in place (not sent to the bar) until the pinning checker moves away. Pinning the opponent's head checker wins double at once.", "Одинокая шашка не идёт на бар, а запирается на месте — пока запирающая шашка не уйдёт. Запереть шашку на старте соперника — немедленная двойная победа.")
+            return t("Checkers start in opposite corners and move toward each other. No hitting: land on a single opponent checker to pin it — it cannot move until you leave. Pinning the opponent's last checker on its starting point (the \"mother\") wins 2 points at once (if you have no checkers left on your own start).", "Шашки стартуют в противоположных углах и идут навстречу. Бить нельзя: одиночную шашку соперника можно запереть, встав на неё, — она не ходит, пока вы не уйдёте. Если запереть последнюю шашку соперника на его старте («мать»), это сразу победа на 2 очка (если у вас самих на старте шашек уже нет).")
         case .fevga:
-            return t("Both players move the same direction from adjacent corners. No hitting. Only your lead checker may move until it passes the opponent's start.", "Оба игрока ходят в одну сторону из соседних углов. Без боя. Ходит только головная шашка, пока не пройдёт старт соперника.")
+            return t("All 15 checkers start on one point, both sides move counter-clockwise, no hitting. Until your first checker passes the opponent's start, no other checker may move. A block of 6 points is not allowed unless an opponent checker is ahead of it.", "Все 15 шашек стартуют с одного пункта, обе стороны идут против часовой стрелки, бить нельзя. Пока первая шашка не прошла старт соперника, другими ходить нельзя. Нельзя строить блок из 6 пунктов, если впереди нет шашки соперника.")
         }
     }
 
@@ -289,7 +295,7 @@ struct ContentView: View {
             Image(systemName: system)
             Text(text).fontWeight(.semibold)
             Spacer()
-            Image(systemName: "chevron.right").font(.caption)
+            Image(systemName: "chevron.forward").font(.caption)
         }
         .foregroundStyle(sand)
         .padding(.vertical, 16)

@@ -513,13 +513,13 @@ struct GameView: View {
             Button(t("Take", "Принять")) { controller.respondToBotCubeOffer(accept: true) }
             Button(t("Drop", "Отказаться"), role: .destructive) { controller.respondToBotCubeOffer(accept: false) }
         } message: {
-            Text(t("The bot offers to double the stakes to \(controller.state.cube * 2).", "Бот предлагает удвоить ставку до \(controller.state.cube * 2)."))
+            Text(t("The bot offers to double the stakes to {0}.", "Бот предлагает удвоить ставку до {0}.", controller.state.cube * 2))
         }
         .alert(t("Double offered", "Предложено удвоение"), isPresented: $controller.incomingCubeOffer) {
             Button(t("Take", "Принять")) { controller.respondToNetworkCubeOffer(accept: true) }
             Button(t("Drop", "Отказаться"), role: .destructive) { controller.respondToNetworkCubeOffer(accept: false) }
         } message: {
-            Text(t("Your opponent offers to double the stakes to \(controller.state.cube * 2).", "Соперник предлагает удвоить ставку до \(controller.state.cube * 2)."))
+            Text(t("Your opponent offers to double the stakes to {0}.", "Соперник предлагает удвоить ставку до {0}.", controller.state.cube * 2))
         }
         .alert(t("Game Over", "Игра окончена"), isPresented: Binding(get: { controller.winnerSeat != nil && !leavingGame }, set: { _ in })) {
             Button(t("New Game", "Новая игра")) {
@@ -560,8 +560,8 @@ struct GameView: View {
             cubeRow
             Spacer(minLength: 0)
             Group {
-                Text(t("White off: \(controller.state.off[0])/15", "Белые вне: \(controller.state.off[0])/15"))
-                Text(t("Black off: \(controller.state.off[1])/15", "Чёрные вне: \(controller.state.off[1])/15"))
+                Text(t("White off: {0}/15", "Белые вне: {0}/15", controller.state.off[0]))
+                Text(t("Black off: {0}/15", "Чёрные вне: {0}/15", controller.state.off[1]))
             }
             .font(.caption)
             .foregroundStyle(sand)
@@ -599,14 +599,14 @@ struct GameView: View {
                 .font(.caption.bold())
                 .foregroundStyle(turquoise)
             HStack {
-                Text(t("White off: \(controller.state.off[0])/15", "Белые вне: \(controller.state.off[0])/15"))
+                Text(t("White off: {0}/15", "Белые вне: {0}/15", controller.state.off[0]))
                     .foregroundStyle(sand)
                 Spacer()
                 Text(headerTurnText)
                     .font(.headline)
                     .foregroundStyle(gold)
                 Spacer()
-                Text(t("Black off: \(controller.state.off[1])/15", "Чёрные вне: \(controller.state.off[1])/15"))
+                Text(t("Black off: {0}/15", "Чёрные вне: {0}/15", controller.state.off[1]))
                     .foregroundStyle(sand)
             }
             .font(.caption)
@@ -629,7 +629,7 @@ struct GameView: View {
         } else {
             who = w == 0 ? t("You won!", "Вы победили!") : t("Bot won!", "Бот победил!")
         }
-        return "\(who) (\(controller.winnerPoints) \(t("pts", "очк.")))"
+        return "\(who) (" + t("{0} pts", "{0} очк.", controller.winnerPoints) + ")"
     }
 
     @ViewBuilder
@@ -638,7 +638,7 @@ struct GameView: View {
             Button {
                 controller.offerDouble()
             } label: {
-                Label(t("Double (cube: \(controller.state.cube))", "Удвоить (куб: \(controller.state.cube))"), systemImage: "cube")
+                Label(t("Double (cube: {0})", "Удвоить (куб: {0})", controller.state.cube), systemImage: "cube")
                     .font(.caption.bold())
                     .foregroundStyle(night)
                     .padding(.horizontal, 12)
@@ -649,7 +649,7 @@ struct GameView: View {
             Button {
                 controller.offerDoubleNetwork(seat: mySeat)
             } label: {
-                Label(t("Double (cube: \(controller.state.cube))", "Удвоить (куб: \(controller.state.cube))"), systemImage: "cube")
+                Label(t("Double (cube: {0})", "Удвоить (куб: {0})", controller.state.cube), systemImage: "cube")
                     .font(.caption.bold())
                     .foregroundStyle(night)
                     .padding(.horizontal, 12)
@@ -657,7 +657,7 @@ struct GameView: View {
                     .background(Capsule().fill(gold))
             }
         } else if controller.variant == .short && controller.state.cube > 1 {
-            Text(t("Cube: \(controller.state.cube)", "Куб: \(controller.state.cube)"))
+            Text(t("Cube: {0}", "Куб: {0}", controller.state.cube))
                 .font(.caption.bold())
                 .foregroundStyle(gold)
         }
@@ -787,7 +787,7 @@ struct GameView: View {
 
     private func multiplayerStatusText(_ mp: MultiplayerManager) -> String {
         if case .connected(let name) = mp.state {
-            return t("Connected: \(name)", "Подключено: \(name)")
+            return t("Connected: {0}", "Подключено: {0}", name)
         }
         return t("Connection lost", "Соединение прервано")
     }
@@ -826,7 +826,7 @@ struct PremiumView: View {
                     Button {
                         Task { await store.purchasePremium() }
                     } label: {
-                        Text(t("Buy for \(store.priceText)", "Купить за \(store.priceText)"))
+                        Text(t("Buy for {0}", "Купить за {0}", store.priceText))
                             .fontWeight(.bold)
                             .frame(maxWidth: .infinity)
                             .padding()

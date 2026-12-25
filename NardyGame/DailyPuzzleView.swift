@@ -157,7 +157,7 @@ struct DailyPuzzleView: View {
             statusCard(
                 emoji: "✅",
                 title: t("Solved today", "Решено сегодня"),
-                subtitle: t("Streak: \(c.dailyRecord.streak)", "Серия: \(c.dailyRecord.streak)"),
+                subtitle: t("Streak: {0}", "Серия: {0}", c.dailyRecord.streak),
                 primary: (t("Replay", "Сыграть снова"), { c.start(replay: true) }),
                 secondary: (t("Close", "Закрыть"), { dismiss() })
             )
@@ -174,7 +174,7 @@ struct DailyPuzzleView: View {
                 statusCard(
                     emoji: "🧩",
                     title: t("Puzzle of the Day", "Задача дня") + " · " + NardyDaily.fmtDate(c.dateNum),
-                    subtitle: t("Bear off all checkers in \(pz.turns) turns.", "Выведите все шашки за \(pz.turns) ход(ов)."),
+                    subtitle: t("Bear off all checkers in {0} turns.", "Выведите все шашки за {0} ход(ов).", pz.turns),
                     primary: (t("Start", "Начать"), { c.beginPlaying() }),
                     secondary: nil
                 )
@@ -185,7 +185,7 @@ struct DailyPuzzleView: View {
             statusCard(
                 emoji: "❌",
                 title: t("Not solved", "Не решено"),
-                subtitle: c.puzzle != nil ? t("Goal: finish in \(c.puzzle!.turns) turns.", "Цель: уложиться в \(c.puzzle!.turns) ход(ов).") : "",
+                subtitle: c.puzzle != nil ? t("Goal: finish in {0} turns.", "Цель: уложиться в {0} ход(ов).", c.puzzle!.turns) : "",
                 primary: (t("Retry", "Заново"), { c.start(replay: false) }),
                 secondary: (t("Close", "Закрыть"), { dismiss() })
             )
@@ -193,7 +193,7 @@ struct DailyPuzzleView: View {
             statusCard(
                 emoji: "🎉",
                 title: t("Solved!", "Решено!"),
-                subtitle: t("\(c.turnIndex + 1) / \(c.puzzle?.turns ?? 0) turns · Streak: \(c.dailyRecord.streak)", "\(c.turnIndex + 1) / \(c.puzzle?.turns ?? 0) ход(ов) · Серия: \(c.dailyRecord.streak)"),
+                subtitle: t("{0} / {1} turns · Streak: {2}", "{0} / {1} ход(ов) · Серия: {2}", c.turnIndex + 1, c.puzzle?.turns ?? 0, c.dailyRecord.streak),
                 primary: (t("Close", "Закрыть"), { dismiss() }),
                 secondary: nil
             )
@@ -263,11 +263,11 @@ struct DailyPuzzleView: View {
     @ViewBuilder
     private var progress: some View {
         if let pz = c.puzzle {
-            Text(t("Turn \(c.turnIndex + 1) / \(pz.turns)", "Ход \(c.turnIndex + 1) / \(pz.turns)"))
+            Text(t("Turn {0} / {1}", "Ход {0} / {1}", c.turnIndex + 1, pz.turns))
                 .font(.caption.bold())
                 .foregroundStyle(turquoise)
         }
-        Text(t("Off: \(c.state.off[0])/15", "Выведено: \(c.state.off[0])/15"))
+        Text(t("Off: {0}/15", "Выведено: {0}/15", c.state.off[0]))
             .font(.headline)
             .foregroundStyle(gold)
     }

@@ -22,9 +22,5 @@ def run(tag, t, names):
         time.sleep(16 if "daily" in n else 12 if "premium" in n else 5); sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p); log.append(f"{n} {time.time() - t0:.0f}s {os.path.getsize(p)}")
         open(f"{out}/log.txt", "w").write("\n".join(log))
     sh("xcrun", "simctl", "shutdown", u)
-S = ["home_{}", "long_{}_wood", "fevga_{}_khokhloma", "short_{}_tournament", "tavla_{}_mahogany", "plakoto_{}_iznik", "long_{}_samarkand", "themes_{}_samarkand", "daily_{}_suzani"]
-L = ["short_{}_walnut_land", "long_{}_wood_land", "daily_{}_suzani_land"]
-def both(x): return [a.format(l) for l in ("en", "ru") for a in x]
-run("phone", pick("Pro Max"), both(S + L) + ["premium_ru_wood_land"])
-run("small", pick("iPhone SE", "iPhone 17e", "iPhone 16e"), ["daily_ru_wood_land", "daily_ru_wood", "premium_ru_wood_land"])
-run("ipad", pick("iPad Pro 13-inch", "iPad Pro (12.9"), both(S) + ["long_ru_wood_land"])
+C = ["uk", "uz", "kk", "tr", "de", "es", "fr", "pt", "id", "hi", "ar", "fa", "ja", "ko", "zh-Hans", "zh-Hant"]
+run("small", pick("iPhone SE", "iPhone 17e", "iPhone 16e"), ["home_en", "home_ru"] + ["home_" + c for c in C] + ["short_" + c + "_wood" for c in ("uk", "uz", "de", "ar", "ja")] + ["short_ar_wood_land", "short_de_wood_land", "daily_uk_wood", "daily_ar_wood", "premium_uk", "premium_ar", "stats_uz", "stats_fa", "lobby_uk", "lobby_de", "themes_uz_wood"])

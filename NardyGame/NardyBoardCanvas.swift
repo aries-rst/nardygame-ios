@@ -73,6 +73,7 @@ struct NardyBoardCanvas: View {
                 }
             )
         }
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private static func handleTap(bx: CGFloat, by: CGFloat, onTapPoint: (Int) -> Void, onTapBar: () -> Void) {

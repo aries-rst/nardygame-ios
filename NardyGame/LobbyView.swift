@@ -139,7 +139,8 @@ struct MultiplayerLobbyView: View {
                 let nickname = hostNickname.trimmingCharacters(in: .whitespacesAndNewlines)
                 multiplayer.startHosting(info: [
                     "host": nickname.isEmpty ? UIDevice.current.name : nickname,
-                    "variant": variantName
+                    "variant": variantName,
+                    "v": variant.rawValue
                 ])
             } label: {
                 lobbyButtonLabel(t("Start Hosting", "Начать трансляцию"), system: "antenna.radiowaves.left.and.right")
@@ -165,7 +166,7 @@ struct MultiplayerLobbyView: View {
                 ForEach(multiplayer.availablePeers, id: \.self) { peer in
                     let info = multiplayer.discoveredGames[peer] ?? [:]
                     let hostName = info["host"]?.isEmpty == false ? info["host"]! : peer.displayName
-                    let variantLabel = info["variant"]?.isEmpty == false ? info["variant"]! : variantName
+                    let variantLabel = NVariant(rawValue: info["v"] ?? "").map(nardyVariantName) ?? (info["variant"]?.isEmpty == false ? info["variant"]! : variantName)
                     Button {
                         multiplayer.invite(peer)
                     } label: {
@@ -205,7 +206,7 @@ struct MultiplayerLobbyView: View {
             Image(systemName: system)
             Text(text).fontWeight(.semibold)
             Spacer()
-            Image(systemName: "chevron.right").font(.caption)
+            Image(systemName: "chevron.forward").font(.caption)
         }
         .foregroundStyle(sand)
         .padding(.vertical, 16)
@@ -228,7 +229,7 @@ struct MultiplayerLobbyView: View {
         case .connecting:
             return t("Connecting…", "Подключение…")
         case .connected(let name):
-            return t("Connected to \(name). Starting game…", "Подключено к \(name). Начинаем игру…")
+            return t("Connected to {0}. Starting game…", "Подключено к {0}. Начинаем игру…", name)
         }
     }
 }
