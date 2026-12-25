@@ -545,7 +545,7 @@ struct GameView: View {
             Text(alertMessage)
         }
         .sheet(isPresented: $showThemePicker) {
-            NardyThemePickerView()
+            NardyThemePickerView().environment(\.layoutDirection, lang.direction)
         }
     }
 

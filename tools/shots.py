@@ -18,9 +18,8 @@ def run(tag, t, names):
         sh("xcrun", "simctl", "terminate", u, B); sh("xcrun", "simctl", "launch", u, B, "-shot", n); p = f"{out}/{tag}_{n}.png"; t0 = time.time()
         while time.time() - t0 < 60:  # a slow machine shows the empty launch screen for a while
             time.sleep(2); sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p)
-            if os.path.exists(p) and os.path.getsize(p) > 110000: break
+            if os.path.exists(p) and os.path.getsize(p) > 70000: break
         time.sleep(16 if "daily" in n else 12 if "premium" in n else 5); sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p); log.append(f"{n} {time.time() - t0:.0f}s {os.path.getsize(p)}")
         open(f"{out}/log.txt", "w").write("\n".join(log))
     sh("xcrun", "simctl", "shutdown", u)
-C = ["uk", "uz", "kk", "tr", "de", "es", "fr", "pt", "id", "hi", "ar", "fa", "ja", "ko", "zh-Hans", "zh-Hant"]
-run("small", pick("iPhone SE", "iPhone 17e", "iPhone 16e"), ["home_en", "home_ru"] + ["home_" + c for c in C] + ["short_" + c + "_wood" for c in ("uk", "uz", "de", "ar", "ja")] + ["short_ar_wood_land", "short_de_wood_land", "daily_uk_wood", "daily_ar_wood", "premium_uk", "premium_ar", "stats_uz", "stats_fa", "lobby_uk", "lobby_de", "themes_uz_wood"])
+run("small", pick("iPhone SE", "iPhone 17e", "iPhone 16e"), ["home_ar", "stats_fa", "premium_ar", "themes_ar_wood", "daily_ar_wood", "home_uk"])

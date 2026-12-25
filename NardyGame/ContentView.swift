@@ -124,13 +124,13 @@ struct ContentView: View {
                 MultiplayerLobbyView(store: store, variant: options.variant)
             }
             .sheet(isPresented: $showPremium) {
-                PremiumView(store: store)
+                PremiumView(store: store).environment(\.layoutDirection, lang.direction)
             }
             .sheet(isPresented: $showStats) {
-                NardyStatsView()
+                NardyStatsView().environment(\.layoutDirection, lang.direction)
             }
             .sheet(isPresented: $showDailyPuzzle) {
-                DailyPuzzleView()
+                DailyPuzzleView().environment(\.layoutDirection, lang.direction)
             }
         }
         .preferredColorScheme(.dark)
@@ -287,7 +287,7 @@ struct ContentView: View {
         Text(text)
             .font(.system(size: 12, weight: .bold))
             .foregroundStyle(sand.opacity(0.55))
-            .tracking(1.2)
+            .tracking(lang.direction == .rightToLeft ? 0 : 1.2)  // Arabic letters must stay joined
     }
 
     private func menuLabel(_ text: String, system: String) -> some View {
