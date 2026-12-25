@@ -303,7 +303,8 @@ struct DailyPuzzleView: View {
         NardyBoardCanvas(
             snapshot: c.boardSnapshot,
             theme: boardTheme.id,
-            onTapPoint: { physical in c.tapPoint(physical) }
+            onTapPoint: { physical in c.tapPoint(physical) },
+            flat: true
         )
         .aspectRatio(NardyBoardGeo.W / NardyBoardGeo.H, contentMode: .fit)
         .background(boardDark.opacity(0.6))

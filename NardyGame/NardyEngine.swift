@@ -370,8 +370,13 @@ enum NEngine {
         return n
     }
 
+    /// Plakoto: both sides hold the opponent's last starting checker — nobody can win any more, the game is a draw.
+    static func isDraw(_ s: NGState) -> Bool { cfg(s.v).mother && s.pin[0][0] != 0 && s.pin[1][0] != 0 }
+
+    /// 0 or 1 = the winner, 2 = a draw, -1 = the game goes on.
     static func winner(_ s: NGState) -> Int {
         if s.mother >= 0 { return s.mother }
+        if isDraw(s) { return 2 }
         if s.off[0] == 15 { return 0 }
         if !s.puzzle && s.off[1] == 15 { return 1 }
         return -1
@@ -379,6 +384,7 @@ enum NEngine {
 
     /// 1 = single, 2 = mars/gammon (or mother pin), 3 = backgammon (short only). Not multiplied by the cube.
     static func winScore(_ s: NGState, _ w: Int) -> Int {
+        if w == 2 { return 0 }
         let l = 1 - w
         if s.mother >= 0 { return 2 }
         if s.off[l] > 0 { return 1 }
@@ -410,6 +416,7 @@ enum NEngine {
         let o = 1 - p; let v = s.v; let c = cfg(v)
         if s.mother == p { return 150000.0 }
         if s.mother == o { return -100000.0 }
+        if isDraw(s) { return 0 }
         if s.off[p] == 15 { return 100000.0 + (s.off[o] == 0 ? 50000.0 : 0.0) }
         if !s.puzzle && s.off[o] == 15 { return -100000.0 }
         var e = Double(pip(s, o) - pip(s, p))
@@ -457,8 +464,9 @@ enum NEngine {
         return e
     }
 
-    /// level: 0 easy, 1 medium, 2 hard.
-    static func aiChoose(_ s: NGState, _ level: Int) -> [NStep] {
+    /// level: 0 easy, 1 medium, 2 hard, 3 master. `single`: one game, double wins do not count (used by master).
+    static func aiChoose(_ s: NGState, _ level: Int, single: Bool = true) -> [NStep] {
+        if level >= 3 && NBrain.shared.ready { return NBrain.shared.choose(s, single: single) }
         let p = s.turn
         let finals = allFinals(s)
         if finals.count == 1 { return finals[0].seq }
@@ -507,8 +515,14 @@ enum NEngine {
     static func canOffer(_ s: NGState, _ p: Int, _ crawford: Bool) -> Bool {
         cfg(s.v).cube && !crawford && s.cube < 64 && (s.cubeOwner == -1 || s.cubeOwner == p) && s.dice.isEmpty
     }
-    static func botShouldDouble(_ s: NGState, _ p: Int) -> Bool { winProb(s, p) > 0.70 }
-    static func botShouldTake(_ s: NGState, _ p: Int) -> Bool { winProb(s, p) >= 0.25 }
+    static func botShouldDouble(_ s: NGState, _ p: Int, _ level: Int = 1) -> Bool {
+        if level >= 3 && NBrain.shared.ready { let w = NBrain.shared.winBeforeRoll(s, p); return w > 0.72 && w < 0.9 }
+        return winProb(s, p) > 0.70
+    }
+    static func botShouldTake(_ s: NGState, _ p: Int, _ level: Int = 1) -> Bool {
+        if level >= 3 && NBrain.shared.ready { return NBrain.shared.winBeforeRoll(s, 1 - p) < 0.76 }
+        return winProb(s, p) >= 0.25
+    }
 
     // MARK: - Daily puzzle (long nardy bear-off race, dice known ahead)
 

@@ -3,8 +3,11 @@ import SwiftUI
 struct NardyOptions: Codable {
     var variant: NVariant = .long
     var botLevel: Int = 1
+    var mode: LMode = .bot
+    var match: Int = 1
+    var cube: Bool = true
 
-    private static let key = "nardy.options.v2"
+    private static let key = "nardy.options.v3"
     static func load() -> NardyOptions {
         guard let data = UserDefaults.standard.data(forKey: key),
               let o = try? JSONDecoder().decode(NardyOptions.self, from: data) else {
@@ -34,6 +37,11 @@ struct ContentView: View {
     @ObservedObject private var lang = AppLang.shared
     @State private var options = NardyOptions.load()
     @State private var showGame = false
+    @State private var saved: LSave? = nil       // the game to open: a saved one or (nil) a new one
+    @State private var auto: LSave? = LStore.auto
+    @State private var showSaves = false
+    @ObservedObject private var update = UpdateCheck.shared
+    @Environment(\.openURL) private var openURL
     @State private var showPremium = false
     @State private var showLobby = false
     @State private var showStats = false
@@ -56,6 +64,24 @@ struct ContentView: View {
 
                         header
 
+                        if update.available {
+                            Button { openURL(UpdateCheck.page) } label: {
+                                Label(k("newVersion"), systemImage: "arrow.down.circle.fill").font(.subheadline.bold()).foregroundStyle(night)
+                                    .frame(maxWidth: .infinity).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 14).fill(gold))
+                            }
+                        }
+
+                        if let a = auto {
+                            Button { open(a) } label: {
+                                VStack(spacing: 2) {
+                                    Label(k("continue"), systemImage: "play.fill").font(.headline)
+                                    Text(nardyVariantName(a.variant) + " · " + (a.mode == .bot ? levelName(a.level) : k("hotseat")) + (a.match.len > 1 ? " · \(a.match.score[0]):\(a.match.score[1])" : "")).font(.caption)
+                                }
+                                .foregroundStyle(night)
+                                .frame(maxWidth: .infinity).padding(.vertical, 12).background(RoundedRectangle(cornerRadius: 14).fill(gold))
+                            }
+                        }
+
                         variantGrid
 
                         Text(variantHelp)
@@ -64,14 +90,22 @@ struct ContentView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
-                        difficultySection
+                        optionRow(k("opponent"), [(k("vsBot"), options.mode == .bot, { options.mode = .bot }), (k("hotseat"), options.mode == .human, { options.mode = .human })])
+                        if options.mode == .bot {
+                            optionRow(t("DIFFICULTY", "СЛОЖНОСТЬ"), (0..<4).map { l in (levelName(l), options.botLevel == l, { options.botLevel = l }) })
+                        }
+                        optionRow(k("matchLen"), [1, 3, 5, 7].map { m in (k("m\(m)"), options.match == m, { options.match = m }) })
+                        if NEngine.cfg(options.variant).cube {
+                            optionRow(k("cubeOpt"), [(k("on"), options.cube, { options.cube = true }), (k("off"), !options.cube, { options.cube = false })])
+                        }
 
                         VStack(spacing: 14) {
                             Button {
                                 options.save()
+                                saved = nil
                                 showGame = true
                             } label: {
-                                menuLabel(t("Play vs Bot", "Играть с ботом"), system: "dice.fill")
+                                menuLabel(options.mode == .bot ? t("Play vs Bot", "Играть с ботом") : k("hotseat"), system: "dice.fill")
                             }
 
                             Button {
@@ -91,11 +125,16 @@ struct ContentView: View {
                             }
                         }
 
-                        HStack(spacing: 14) {
+                        HStack(spacing: 10) {
                             Button {
                                 showDailyPuzzle = true
                             } label: {
                                 secondaryLabel(t("Puzzle of the Day", "Задача дня"), system: "calendar")
+                            }
+                            Button {
+                                showSaves = true
+                            } label: {
+                                secondaryLabel(k("savesShort"), system: "folder.fill")
                             }
                             Button {
                                 showStats = true
@@ -124,10 +163,14 @@ struct ContentView: View {
                 if !store.isPremium { BannerAdView().frame(maxWidth: .infinity) }
             }
             .navigationDestination(isPresented: $showGame) {
-                GameView(store: store, variant: options.variant, botLevel: options.botLevel)
+                LocalGameView(game: saved.map { LocalGame(save: $0) } ?? LocalGame(mode: options.mode, variant: options.variant, level: options.botLevel, matchLen: options.match, cube: options.cube))
             }
             .navigationDestination(isPresented: $showLobby) {
                 MultiplayerLobbyView(store: store, variant: options.variant)
+            }
+            .onChange(of: showGame) { if !$0 { auto = LStore.auto } }
+            .sheet(isPresented: $showSaves) {
+                SavesView { open($0) }.environment(\.layoutDirection, lang.direction)
             }
             .sheet(isPresented: $showPremium) {
                 PremiumView(store: store).environment(\.layoutDirection, lang.direction)
@@ -145,6 +188,7 @@ struct ContentView: View {
         .preferredColorScheme(.dark)
         .onAppear {
             Ads.start()
+            update.check()
             #if DEBUG
             openShot()
             #endif
@@ -163,6 +207,8 @@ struct ContentView: View {
         AppLang.shared.code = Shots.lang
         NardyBoardTheme.shared.id = Shots.theme
         Shots.turn()
+        options.botLevel = 3
+        if name == "human" { options.mode = .human; options.match = 5; options.variant = .tavla; showGame = true; return }
         if let v = NVariant(rawValue: name) { options.variant = v; showGame = true; return }
         // a sheet stays upright if it opens while the phone is still turning
         DispatchQueue.main.asyncAfter(deadline: .now() + (Shots.land ? 4 : 0)) { openSheet(name) }
@@ -175,6 +221,8 @@ struct ContentView: View {
         case "stats": showStats = true
         case "settings": showSettings = true
         case "premium": showPremium = true
+        case "saves": showSaves = true
+        case "master": options.botLevel = 3; options.match = 5; options.variant = .short; auto = LStore.auto
         case "lobby": showLobby = true
         default: break
         }
@@ -269,13 +317,13 @@ struct ContentView: View {
         }
     }
 
-    private var difficultySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionLabel(t("DIFFICULTY", "СЛОЖНОСТЬ"))
-            HStack(spacing: 12) {
-                chip(t("Easy", "Лёгкий"), selected: options.botLevel == 0) { options.botLevel = 0 }
-                chip(t("Medium", "Средний"), selected: options.botLevel == 1) { options.botLevel = 1 }
-                chip(t("Hard", "Сложный"), selected: options.botLevel == 2) { options.botLevel = 2 }
+    private func open(_ sv: LSave) { saved = sv; showGame = true }
+
+    private func optionRow(_ title: String, _ items: [(String, Bool, () -> Void)]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            sectionLabel(title.uppercased())
+            HStack(spacing: 8) {
+                ForEach(Array(items.enumerated()), id: \.offset) { _, i in chip(i.0, selected: i.1, action: i.2) }
             }
         }
     }
@@ -284,9 +332,12 @@ struct ContentView: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 15, weight: .semibold))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(sand)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
+                .padding(.horizontal, 4)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background(
                     RoundedRectangle(cornerRadius: 12)
                         .fill(selected ? turquoise.opacity(0.4) : olive.opacity(0.5))
@@ -341,4 +392,34 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+}
+
+/// Asks the App Store once a day whether a newer version is out; the main screen then shows a line that opens the store page.
+final class UpdateCheck: ObservableObject {
+    static let shared = UpdateCheck()
+    static let page = URL(string: "https://apps.apple.com/app/id6828567134")!
+    @Published private(set) var available = false
+    private let d = UserDefaults.standard
+
+    private init() { compare(d.string(forKey: "storeVersion")) }
+
+    private func compare(_ v: String?) {
+        guard let v = v, let own = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String else { return }
+        available = !Shots.active && own.compare(v, options: .numeric) == .orderedAscending
+    }
+
+    func check() {
+        guard !Shots.active, Date().timeIntervalSince1970 - d.double(forKey: "storeAsked") > 86400 else { return }
+        let country = Locale.current.region?.identifier ?? "US"
+        guard let url = URL(string: "https://itunes.apple.com/lookup?id=6828567134&country=\(country)") else { return }
+        URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
+            guard let data = data, let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let r = (j["results"] as? [[String: Any]])?.first, let v = r["version"] as? String else { return }
+            DispatchQueue.main.async {
+                self?.d.set(Date().timeIntervalSince1970, forKey: "storeAsked")
+                self?.d.set(v, forKey: "storeVersion")
+                self?.compare(v)
+            }
+        }.resume()
+    }
 }

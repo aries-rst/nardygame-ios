@@ -13,18 +13,22 @@ final class AppLang: ObservableObject {
         didSet {
             if !Shots.active { UserDefaults.standard.set(code, forKey: "appLang") }
             table = tables[code] ?? [:]
+            game = games[code] ?? [:]
         }
     }
     var name: String { AppLang.all.first { $0.code == code }?.name ?? "English" }
     var direction: LayoutDirection { code == "ar" || code == "fa" ? .rightToLeft : .leftToRight }
     fileprivate var table: [String: String]
     private let tables: [String: [String: String]]
+    fileprivate var game: [String: String]
+    fileprivate let games: [String: [String: String]]
 
     private init() {
-        var all: [String: [String: String]] = [:]
-        if let url = Bundle.main.url(forResource: "lang", withExtension: "json"), let data = try? Data(contentsOf: url) {
-            all = (try? JSONDecoder().decode([String: [String: String]].self, from: data)) ?? [:]
+        func read(_ file: String) -> [String: [String: String]] {
+            guard let url = Bundle.main.url(forResource: file, withExtension: "json"), let data = try? Data(contentsOf: url) else { return [:] }
+            return (try? JSONDecoder().decode([String: [String: String]].self, from: data)) ?? [:]
         }
+        let all = read("lang"), own = read("game")
         let d = UserDefaults.standard
         let c: String
         if let saved = d.string(forKey: "appLang"), AppLang.all.contains(where: { $0.code == saved }) { c = saved }
@@ -33,6 +37,8 @@ final class AppLang: ObservableObject {
         tables = all
         code = c
         table = all[c] ?? [:]
+        games = own
+        game = own[c] ?? [:]
     }
 
     /// First launch: the language of the phone if the game has it; Russian for the neighbouring countries; otherwise English.
@@ -53,5 +59,13 @@ func t(_ en: String, _ ru: String, _ args: Any...) -> String {
     let l = AppLang.shared
     var s = l.code == "en" ? en : l.code == "ru" ? ru : (l.table[en] ?? en)
     for (i, a) in args.enumerated() { s = s.replacingOccurrences(of: "{\(i)}", with: "\(a)") }
+    return s
+}
+
+/// A text of the game screen by its key (game.json, the same keys as in the Android game); {p}, {n}… are replaced.
+func k(_ key: String, _ args: [String: Any] = [:]) -> String {
+    let l = AppLang.shared
+    var s = l.game[key] ?? l.games["en"]?[key] ?? key
+    for (a, v) in args { s = s.replacingOccurrences(of: "{\(a)}", with: "\(v)") }
     return s
 }

@@ -22,5 +22,6 @@ def run(tag, t, names):
         time.sleep(32 if "daily" in n else 12 if "premium" in n else 5); sh("xcrun", "simctl", "io", u, "screenshot", "--type=png", p); log.append(f"{n} {time.time() - t0:.0f}s {os.path.getsize(p)}")
         open(f"{out}/log.txt", "w").write("\n".join(log))
     sh("xcrun", "simctl", "shutdown", u)
-run("phone", pick("Pro Max"), ["daily_en_suzani", "daily_ru_suzani", "daily_en_suzani_land", "daily_ru_suzani_land"])
-run("ipad", pick("iPad Pro 13-inch", "iPad Pro (12.9"), ["home_en", "fevga_en_khokhloma", "daily_en_suzani", "daily_ru_suzani"])
+run("phone", pick("Pro Max"), ["home_en", "home_ru", "home_uk", "long_ru_wood", "short_en_suzani", "plakoto_de_wood", "human_uz_wood", "fevga_ar_khokhloma", "short_en_suzani_land", "saves_ru", "stats_ru", "daily_en_suzani"])
+run("small", pick("iPhone SE"), ["home_de", "short_de_wood", "human_ru_wood"])
+run("ipad", pick("iPad Pro 13-inch", "iPad Pro (12.9"), ["home_en", "short_ru_wood", "long_en_suzani_land"])

@@ -361,7 +361,7 @@ final class NardyGameController: ObservableObject {
     private func applyAndContinue(_ next: NGState) {
         animate(state, next, state.turn, 0.34)
         state = next
-        if state.left.isEmpty || NEngine.legalSteps(state).isEmpty {
+        if state.left.isEmpty || NEngine.isDraw(state) || NEngine.legalSteps(state).isEmpty {
             state = NEngine.endTurn(state)
             checkWinner()
         }
@@ -708,6 +708,7 @@ struct GameView: View {
 
     private var alertMessage: String {
         guard let w = controller.winnerSeat else { return "" }
+        if w == 2 { return k("draw") + ". " + k("drawWhy") }
         let who: String
         if controller.multiplayer != nil {
             who = w == mySeat ? t("You won!", "Вы победили!") : t("Opponent won!", "Соперник победил!")
@@ -811,7 +812,8 @@ struct GameView: View {
             snapshot: controller.boardSnapshot,
             theme: boardTheme.id,
             onTapPoint: { physical in controller.tapPoint(physical, seat: mySeat) },
-            onTapBar: { controller.tapPoint(-1, seat: mySeat) }
+            onTapBar: { controller.tapPoint(-1, seat: mySeat) },
+            flat: true
         )
         .aspectRatio(NardyBoardGeo.W / NardyBoardGeo.H, contentMode: .fit)
         .background(boardDark.opacity(0.6))

@@ -31,44 +31,62 @@ struct NardyBoardSnapshot {
     var sameDirection: Bool = true   // cfg.same — picks which side black's bear-off tray sits on
     var hintPoint: Int? = nil        // daily puzzle only
     var anim: NMoveAnim? = nil       // the checker in flight
+    var selected: Int? = nil         // the chosen checker (-1 = on the bar) and where it may go
+    var targets: Set<Int> = []
+    var offTarget: Bool = false
+    var hintTarget: Int? = nil
+    var lastFrom: Int? = nil         // the opponent's last step
+    var lastTo: Int? = nil
 }
 
-/// Classic triangular board — a SwiftUI `Canvas` port of the per-frame parts
-/// of Android's `BoardView.kt` `drawBoard()`. This port's controllers resolve
-/// a tap on a legal point directly (`tapPoint`/`onBoardTap`, no two-step
-/// select-then-target flow) and carry no move/roll animation state, so this
-/// view mirrors that: it draws the authentic board art plus the current
-/// checker/bar/cube/tray state, and reports taps as a physical point
-/// (0...23) or the bar. Dice stay in their existing row above the board
-/// rather than being drawn onto it, since nothing here animates a roll yet.
+/// Classic triangular board. Reports taps as a physical point (0...23), the bar or a bear-off tray. On a tall space
+/// the board turns by itself so that it fills the screen; the player can also turn or mirror it.
 struct NardyBoardCanvas: View {
     var snapshot: NardyBoardSnapshot
     var theme: String
     var onTapPoint: (Int) -> Void
     var onTapBar: () -> Void = {}
+    var onTapOff: () -> Void = {}
+    var flat = false  // the frame around the board is always horizontal (daily puzzle, nearby play)
+    @ObservedObject private var layout = NardyBoardTheme.shared
 
     private var pal: NBoardPal { NardyThemes.board(theme) }
 
+    /// How the board stands on the screen: mirror first, then the turn.
+    struct Turn { var rot = 0; var mirror = false }
+
+    static func transform(_ t: Turn, _ size: CGSize) -> CGAffineTransform {
+        typealias B = NardyBoardGeo
+        var m = CGAffineTransform.identity
+        if t.mirror { m = CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: B.W, ty: 0) }
+        switch t.rot {
+        case 90: m = m.concatenating(CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: B.H, ty: 0))
+        case 180: m = m.concatenating(CGAffineTransform(a: -1, b: 0, c: 0, d: -1, tx: B.W, ty: B.H))
+        case 270: m = m.concatenating(CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: 0, ty: B.W))
+        default: break
+        }
+        let side = t.rot % 180 != 0
+        let bw = side ? B.H : B.W, bh = side ? B.W : B.H
+        let k = max(0.01, min(size.width / bw, size.height / bh))
+        return m.concatenating(CGAffineTransform(scaleX: k, y: k)).concatenating(CGAffineTransform(translationX: (size.width - bw * k) / 2, y: (size.height - bh * k) / 2))
+    }
+
     var body: some View {
         GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            let scale: CGFloat = (w > 0 && h > 0) ? min(w / NardyBoardGeo.W, h / NardyBoardGeo.H) : 1
-            let ox = (w - NardyBoardGeo.W * scale) / 2
-            let oy = (h - NardyBoardGeo.H * scale) / 2
+            let own = layout.rot >= 0 ? layout.rot : (geo.size.height > geo.size.width * 1.15 ? 90 : 0)
+            let turn = Turn(rot: flat ? (own == 180 ? 180 : 0) : own, mirror: layout.mirror)
+            let m = NardyBoardCanvas.transform(turn, geo.size)
             let snap = snapshot
             let p = pal
             ZStack {
                 Canvas { context, _ in
-                    context.translateBy(x: ox, y: oy)
-                    context.scaleBy(x: scale, y: scale)
+                    context.concatenate(m)
                     NardyBoardBg.paint(context, pal: p)
                 }
                 TimelineView(.animation(paused: snap.anim == nil)) { time in
                     Canvas { context, _ in
-                        context.translateBy(x: ox, y: oy)
-                        context.scaleBy(x: scale, y: scale)
-                        NardyBoardCanvas.drawDynamic(&context, snap: NardyBoardCanvas.withoutFlying(snap), pal: p)
+                        context.concatenate(m)
+                        NardyBoardCanvas.drawDynamic(&context, snap: NardyBoardCanvas.withoutFlying(snap), pal: p, turn: turn)
                         if let a = snap.anim {
                             let at = a.position(time.date)
                             NardyBoardCanvas.drawChecker(&context, x: at.x, y: at.y, p: a.p, pal: p)
@@ -79,27 +97,23 @@ struct NardyBoardCanvas: View {
             .contentShape(Rectangle())
             .gesture(
                 SpatialTapGesture().onEnded { value in
-                    guard scale > 0 else { return }
-                    let bx = (value.location.x - ox) / scale
-                    let by = (value.location.y - oy) / scale
-                    NardyBoardCanvas.handleTap(bx: bx, by: by, onTapPoint: onTapPoint, onTapBar: onTapBar)
+                    let at = value.location.applying(m.inverted())
+                    handleTap(at.x, at.y)
                 }
             )
+            .onAppear { if !flat { layout.shown = turn.rot } }
+            .onChange(of: turn.rot) { if !flat { layout.shown = $0 } }
         }
         .environment(\.layoutDirection, .leftToRight)
     }
 
-    private static func handleTap(bx: CGFloat, by: CGFloat, onTapPoint: (Int) -> Void, onTapBar: () -> Void) {
+    private func handleTap(_ bx: CGFloat, _ by: CGFloat) {
         guard bx >= 0, by >= 0, bx <= NardyBoardGeo.W, by <= NardyBoardGeo.H else { return }
+        if bx < 62 || bx > 1018 { onTapOff(); return }
         if bx >= 518 && bx <= 562 { onTapBar(); return }
         let top = by < NardyBoardGeo.H / 2
-        for b in 0..<24 {
-            if NardyBoardGeo.isTop(b) != top { continue }
-            let x = NardyBoardGeo.x(b)
-            if bx >= x - NardyBoardGeo.CW / 2 && bx <= x + NardyBoardGeo.CW / 2 {
-                onTapPoint(b)
-                return
-            }
+        for b in 0..<24 where NardyBoardGeo.isTop(b) == top {
+            if abs(bx - NardyBoardGeo.x(b)) <= NardyBoardGeo.CW / 2 { onTapPoint(b); return }
         }
     }
 
@@ -109,6 +123,7 @@ struct NardyBoardCanvas: View {
         var n = s
         n.movablePoints = []
         n.movableBar = false
+        n.targets = []; n.offTarget = false; n.selected = nil
         if a.point < 0 {
             if a.p == 0 { n.off0 = max(0, n.off0 - 1) } else { n.off1 = max(0, n.off1 - 1) }
         } else {
@@ -119,8 +134,12 @@ struct NardyBoardCanvas: View {
 
     // MARK: - Dynamic layer (checkers, bar, cube, trays, highlights)
 
-    private static func drawDynamic(_ ctx: inout GraphicsContext, snap: NardyBoardSnapshot, pal: NBoardPal) {
+    private static func drawDynamic(_ ctx: inout GraphicsContext, snap: NardyBoardSnapshot, pal: NBoardPal, turn: Turn) {
         typealias B = NardyBoardGeo
+        for (b, a) in [(snap.lastFrom, 0.5), (snap.lastTo, 1.0)] {
+            guard let b = b else { continue }
+            ctx.fill(Path(ellipseIn: CGRect(x: B.x(b) - 7, y: (B.isTop(b) ? 20 : B.H - 20) - 7, width: 14, height: 14)), with: .color(pal.sel.opacity(a)))
+        }
         for b in 0..<24 {
             let st = snap.points[b]
             if st.n0 == 0 && st.n1 == 0 { continue }
@@ -151,11 +170,12 @@ struct NardyBoardCanvas: View {
             }
             let ty = B.stackY(top: top, k: total - 1, step: step)
             if total > 6 {
-                drawLabel(&ctx, x: x, y: ty, text: "\(total)", size: 22,
+                drawLabel(&ctx, turn, x: x, y: ty, text: "\(total)", size: 22,
                           color: topP == 0 ? Color(hex: 0xFF3A2A10) : Color(hex: 0xFFF4E6C8))
             }
             if snap.movablePoints.contains(b) {
-                drawRing(&ctx, x: x, y: ty, color: pal.hl, width: 3.5, dashed: true)
+                let on = snap.selected == b
+                drawRing(&ctx, x: x, y: ty, color: on ? pal.sel : pal.hl, width: on ? 6 : 3.5, dashed: !on)
             }
             if snap.hintPoint == b {
                 drawRing(&ctx, x: x, y: ty, color: .yellow, width: 4, dashed: false)
@@ -168,12 +188,25 @@ struct NardyBoardCanvas: View {
             let cy: CGFloat = p == 0 ? B.H / 2 + 70 : B.H / 2 - 70
             drawChecker(&ctx, x: 540, y: cy, p: p, pal: pal)
             if count > 1 {
-                drawLabel(&ctx, x: 540, y: cy, text: "\(count)", size: 20,
+                drawLabel(&ctx, turn, x: 540, y: cy, text: "\(count)", size: 20,
                           color: p == 0 ? Color(hex: 0xFF3A2A10) : Color(hex: 0xFFF4E6C8))
             }
             if p == snap.mySeat && snap.movableBar {
-                drawRing(&ctx, x: 540, y: cy, color: pal.hl, width: 5, dashed: false)
+                drawRing(&ctx, x: 540, y: cy, color: snap.selected == -1 ? pal.sel : pal.hl, width: 5, dashed: false)
             }
+        }
+        // where the chosen checker may go
+        for b in snap.targets {
+            let top = B.isTop(b), x = B.x(b), total = snap.points[b].n0 + snap.points[b].n1
+            let col = snap.hintTarget == b ? pal.sel : pal.hl
+            let yb: CGFloat = top ? 12 : B.H - 12, yt: CGFloat = top ? 12 + B.PL : B.H - 12 - B.PL
+            var tri = Path()
+            tri.move(to: CGPoint(x: x - B.CW / 2 + 3, y: yb)); tri.addLine(to: CGPoint(x: x + B.CW / 2 - 3, y: yb)); tri.addLine(to: CGPoint(x: x, y: yt)); tri.closeSubpath()
+            ctx.fill(tri, with: .color(col.opacity(0.38)))
+            let cy = B.stackY(top: top, k: total, step: B.stepFor(total + 1)), r = B.R - 4
+            let dot = Path(ellipseIn: CGRect(x: x - r, y: cy - r, width: r * 2, height: r * 2))
+            ctx.fill(dot, with: .color(col.opacity(0.75)))
+            ctx.stroke(dot, with: .color(.white), lineWidth: 2)
         }
         // doubling cube
         if snap.showCube {
@@ -183,7 +216,7 @@ struct NardyBoardCanvas: View {
             ctx.fill(cp, with: .color(Color(hex: 0xFFF7F1E3)))
             ctx.stroke(cp, with: .color(Color(hex: 0xFF555555)), lineWidth: 2)
             let value = snap.cube == 1 ? 64 : snap.cube
-            drawLabel(&ctx, x: 540, y: cy, text: "\(value)", size: 22, color: Color(hex: 0xFF222222))
+            drawLabel(&ctx, turn, x: 540, y: cy, text: "\(value)", size: 22, color: Color(hex: 0xFF222222))
         }
         // bear-off trays: white bottom-right; black top-right (opposite
         // direction) or top-left (same direction, e.g. long nardy/fevga)
@@ -192,6 +225,11 @@ struct NardyBoardCanvas: View {
             (1, snap.sameDirection ? 6 : 1024, true),
         ]
         for tr in trays {
+            if snap.offTarget && tr.p == snap.mySeat {
+                let frame = RoundedRectangle(cornerRadius: 8).path(in: CGRect(x: tr.x, y: tr.top ? 14 : B.H / 2 + 6, width: 50, height: B.H / 2 - 20))
+                ctx.fill(frame, with: .color(pal.hl.opacity(0.25)))
+                ctx.stroke(frame, with: .color(pal.hl), lineWidth: 5)
+            }
             let shown = tr.p == 0 ? snap.off0 : snap.off1
             guard shown > 0 else { continue }
             let fillColor = tr.p == 0 ? pal.w2 : pal.b2
@@ -230,9 +268,13 @@ struct NardyBoardCanvas: View {
         ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: width, dash: dashed ? [7, 5] : []))
     }
 
-    private static func drawLabel(_ ctx: inout GraphicsContext, x: CGFloat, y: CGFloat, text: String, size: CGFloat, color: Color) {
+    private static func drawLabel(_ context: inout GraphicsContext, _ turn: Turn, x: CGFloat, y: CGFloat, text: String, size: CGFloat, color: Color) {
         let label = Text(text).font(.system(size: size, weight: .bold)).foregroundColor(color)
-        ctx.draw(label, at: CGPoint(x: x, y: y), anchor: .center)
+        var ctx = context  // the text stays upright on a turned board
+        ctx.translateBy(x: x, y: y)
+        if turn.mirror { ctx.scaleBy(x: -1, y: 1) }
+        ctx.rotate(by: .degrees(Double(-turn.rot)))
+        ctx.draw(label, at: .zero, anchor: .center)
     }
 }
 
@@ -287,7 +329,14 @@ final class NardyBoardTheme: ObservableObject {
     @Published var id: String {
         didSet { UserDefaults.standard.set(id, forKey: "nardyBoardTheme") }
     }
+    /// -1: the board turns by itself on a tall screen
+    @Published var rot: Int { didSet { UserDefaults.standard.set(rot, forKey: "nardyBoardRot") } }
+    @Published var mirror: Bool { didSet { UserDefaults.standard.set(mirror, forKey: "nardyBoardMirror") } }
+    var shown = 0
+    func turn(_ d: Int) { rot = ((rot >= 0 ? rot : shown) + d + 360) % 360 }
     private init() {
+        rot = UserDefaults.standard.object(forKey: "nardyBoardRot") as? Int ?? -1
+        mirror = UserDefaults.standard.bool(forKey: "nardyBoardMirror")
         id = UserDefaults.standard.string(forKey: "nardyBoardTheme") ?? "wood"
     }
 }

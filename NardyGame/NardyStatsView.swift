@@ -87,17 +87,20 @@ struct NardyStatsView: View {
                             .foregroundStyle(sand)
 
                         HStack {
-                            Spacer().frame(width: 100)
+                            Spacer().frame(width: 92)
                             Text(t("Easy", "Лёгкий")).font(.caption).foregroundStyle(sand.opacity(0.6)).frame(maxWidth: .infinity)
                             Text(t("Medium", "Средний")).font(.caption).foregroundStyle(sand.opacity(0.6)).frame(maxWidth: .infinity)
                             Text(t("Hard", "Сложный")).font(.caption).foregroundStyle(sand.opacity(0.6)).frame(maxWidth: .infinity)
+                            Text(k("master")).font(.caption).foregroundStyle(sand.opacity(0.6)).frame(maxWidth: .infinity)
                         }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
 
                         ForEach(NEngine.VARIANTS, id: \.self) { v in
                             HStack {
                                 Text(nardyVariantName(v))
-                                    .font(.caption).foregroundStyle(sand).frame(width: 100, alignment: .leading)
-                                ForEach(0..<3, id: \.self) { level in
+                                    .font(.caption).foregroundStyle(sand).frame(width: 92, alignment: .leading)
+                                ForEach(0..<4, id: \.self) { level in
                                     let r = NardyStats.shared.result(variant: v, level: level)
                                     Text("\(r.wins):\(r.losses)")
                                         .font(.caption).foregroundStyle(sand).frame(maxWidth: .infinity)
