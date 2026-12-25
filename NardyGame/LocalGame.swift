@@ -131,6 +131,9 @@ final class LocalGame: ObservableObject {
     }
     func stop() { gen += 1; roller.cancel(); anim = nil }
 
+    private func rewarded(_ then: @escaping () -> Void) { Task { @MainActor in Ads.rewardedHint(then) } }
+    private func betweenGames(_ then: @escaping () -> Void) { Task { @MainActor in Ads.afterGame(then: then) } }
+
     // MARK: New game
 
     func openGame() {
@@ -263,7 +266,7 @@ final class LocalGame: ObservableObject {
             self.steps = []; self.redoList = []; self.hint = nil; self.lastMove = nil; self.phase = .move
             self.autoSelect(); self.autosave()
         }
-        if mode == .bot { Ads.rewardedHint(back) } else { back() }
+        if mode == .bot { rewarded(back) } else { back() }
     }
 
     func redo() {
@@ -275,12 +278,12 @@ final class LocalGame: ObservableObject {
     var canHint: Bool { phase == .move && !legal.isEmpty && !thinking && anim == nil }
     func askHint() {
         guard canHint else { return }
-        Ads.rewardedHint { [weak self] in
+        rewarded { [weak self] in
             guard let self = self, self.canHint else { return }
-            let cur = self.s, g = self.gen, copy = cur.copy()
+            let cur = self.s, g = self.gen, copy = cur.copy(), single = self.match.len == 1
             self.thinking = true
             DispatchQueue.global(qos: .userInitiated).async {
-                let st = NEngine.aiChoose(copy, 3).first
+                let st = NEngine.aiChoose(copy, 3, single: single).first
                 DispatchQueue.main.async {
                     guard self.gen == g else { return }
                     self.thinking = false
@@ -319,9 +322,9 @@ final class LocalGame: ObservableObject {
     }
 
     private func botPlay() {
-        let start = s.copy(), g = gen, lv = level, t0 = Date()
+        let start = s.copy(), g = gen, lv = level, t0 = Date(), single = match.len == 1
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let seq = NEngine.aiChoose(start, lv).map { $0.state }
+            let seq = NEngine.aiChoose(start, lv, single: single).map { $0.state }
             DispatchQueue.main.async {
                 guard let self = self, self.gen == g else { return }
                 if seq.isEmpty { self.say(k("noMovesPass")) }
@@ -390,8 +393,8 @@ final class LocalGame: ObservableObject {
         LStore.auto = done ? nil : snapshot()
         after(1.0) { g in
             g.dialog = LDialog(title: head, body: k(how) + cube + (pts > 0 ? "  +\(pts)" : ""), sub: sub, buttons: [
-                .init(label: k(done ? "again" : "nextGame"), primary: true) { [weak g] in Ads.afterGame { if done { g?.match = LMatch(len: g?.match.len ?? 1); g?.lastWinner = nil }; g?.openGame() } },
-                .init(label: k("menu")) { [weak g] in Ads.afterGame { g?.leave = true } }
+                .init(label: k(done ? "again" : "nextGame"), primary: true) { [weak g] in g?.betweenGames { if done { g?.match = LMatch(len: g?.match.len ?? 1); g?.lastWinner = nil }; g?.openGame() } },
+                .init(label: k("menu")) { [weak g] in g?.betweenGames { g?.leave = true } }
             ])
         }
     }
