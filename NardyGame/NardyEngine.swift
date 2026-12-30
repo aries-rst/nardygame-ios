@@ -258,8 +258,9 @@ enum NEngine {
         if c.head && from == 0 { n.headUsed += 1 }
         if let idx = n.left.firstIndex(of: die) { n.left.remove(at: idx) }
         if c.prime && !s.puzzle && violatesPrime(n, p) { return nil }
-        // Plakoto: pinning the opponent's mother wins double, unless I still hold my own start point.
-        if c.mother && pinned && pathOf(v, o, boardOf(v, p, to)) == 0 && n.pos[p][0] == 0 { n.mother = p }
+        // Plakoto: holding the opponent's mother wins double once I have no checkers left on my own start —
+        // at the moment of pinning or later, when the last of them leaves.
+        if c.mother && n.pin[o][0] != 0 && n.pos[p][0] == 0 { n.mother = p }
         n.lastMove = NMove(from: from, to: to, die: die, p: p, hit: hit, pinned: pinned)
         return n
     }
